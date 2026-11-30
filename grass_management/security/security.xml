@@ -83,5 +83,10 @@
             <field name="model_id" ref="model_grass_session_event"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
+        <record id="rule_grass_payment_company" model="ir.rule">
+            <field name="name">Pago: multi-compañía</field>
+            <field name="model_id" ref="model_grass_payment"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
     </data>
 </odoo>

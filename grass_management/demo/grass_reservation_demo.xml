@@ -7,8 +7,13 @@
         <field name="start_datetime" eval="(DateTime.now() + timedelta(days=1)).replace(hour=23, minute=0, second=0, microsecond=0).strftime('%Y-%m-%d %H:%M:%S')"/>
         <field name="duration_minutes">60</field>
         <field name="state">confirmed</field>
-        <field name="amount_paid">20</field>
-        <field name="payment_method_id" ref="payment_method_yape"/>
+    </record>
+    <record id="demo_payment_1" model="grass.payment">
+        <field name="reservation_id" ref="demo_reservation_1"/>
+        <field name="payment_type">advance</field>
+        <field name="amount">20</field>
+        <field name="method_id" ref="payment_method_yape"/>
+        <field name="reference">YAPE-DEMO-001</field>
     </record>
     <record id="demo_reservation_2" model="grass.reservation">
         <field name="partner_id" ref="demo_partner_2"/>

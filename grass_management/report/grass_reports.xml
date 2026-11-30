@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_grass_receipt" model="report.paperformat">
+        <field name="name">Comprobante Grass (80 mm)</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">170</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">4</field>
+        <field name="margin_bottom">4</field>
+        <field name="margin_left">4</field>
+        <field name="margin_right">4</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_grass_payment" model="ir.actions.report">
+        <field name="name">Comprobante interno de pago</field>
+        <field name="model">grass.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">grass_management.report_payment_document</field>
+        <field name="report_file">grass_management.report_payment_document</field>
+        <field name="print_report_name">'Comprobante-%s' % (object.name or '').replace('/', '_')</field>
+        <field name="paperformat_id" ref="paperformat_grass_receipt"/>
+        <field name="binding_model_id" ref="model_grass_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_payment_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-size: 11px;">
+                    <div class="text-center">
+                        <h5 class="mb-0" t-esc="o.company_id.name"/>
+                        <div t-if="o.company_id.vat">RUC: <span t-esc="o.company_id.vat"/></div>
+                        <div class="fw-bold mt-2">COMPROBANTE INTERNO DE PAGO</div>
+                        <div class="fw-bold" t-esc="o.name"/>
+                        <div t-if="o.state == 'cancelled'" class="fw-bold text-danger">*** ANULADO ***</div>
+                    </div>
+                    <hr/>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><td>Fecha</td><td class="text-end" t-esc="o.date_label"/></tr>
+                        <tr><td>Cliente</td><td class="text-end" t-esc="o.partner_id.name"/></tr>
+                        <tr><td>Reserva</td><td class="text-end" t-esc="o.reservation_id.name"/></tr>
+                        <tr><td>Cancha</td><td class="text-end" t-esc="o.court_id.name"/></tr>
+                        <tr><td>Horario</td><td class="text-end" t-esc="o.reservation_id.schedule_label"/></tr>
+                        <tr><td>Concepto</td><td class="text-end"><span t-field="o.payment_type"/></td></tr>
+                        <tr><td>Método</td><td class="text-end" t-esc="o.method_id.name"/></tr>
+                        <tr t-if="o.reference"><td>N.º operación</td><td class="text-end" t-esc="o.reference"/></tr>
+                    </table>
+                    <hr/>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="fw-bold">IMPORTE PAGADO</td>
+                            <td class="text-end fw-bold">
+                                <span t-field="o.amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Total de la reserva</td>
+                            <td class="text-end">
+                                <span t-field="o.reservation_id.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Saldo pendiente</td>
+                            <td class="text-end">
+                                <span t-field="o.balance_after" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                        </tr>
+                    </table>
+                    <hr/>
+                    <div class="text-center">
+                        Atendido por: <span t-esc="o.user_id.name"/><br/>
+                        <small>Documento interno, no válido como comprobante tributario.</small>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

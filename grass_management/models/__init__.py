@@ -6,3 +6,4 @@ from . import grass_court
 from . import grass_reservation
 from . import grass_session_event
 from . import grass_session
+from . import grass_payment

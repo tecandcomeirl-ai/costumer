@@ -124,6 +124,13 @@ export class GrassCourtPanel extends Component {
         return this.run(() => this.orm.call("grass.session", "action_resume", [[court.session_id]]));
     }
 
+    async collect(reservationId) {
+        const action = await this.orm.call("grass.reservation", "action_register_payment", [
+            [reservationId],
+        ]);
+        await this.action.doAction(action, { onClose: () => this.load() });
+    }
+
     newReservation(court) {
         this.action.doAction({
             type: "ir.actions.act_window",
@@ -249,6 +256,9 @@ export class GrassCourtPanel extends Component {
                 `Juego finalizado: ${result.played_minutes} min jugados. Total ${result.amount_total_label}, saldo ${result.balance_label}.`,
                 { type: "success", sticky: true }
             );
+            if (this.state.data.perms.money && result.balance > 0) {
+                await this.collect(result.reservation_id);
+            }
         }
     }
 }

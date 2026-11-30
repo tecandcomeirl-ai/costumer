@@ -60,6 +60,10 @@
                                         t-att-disabled="state.busy" t-on-click="() => this.openExtension(court)">
                                     REGISTRAR PRÓRROGA
                                 </button>
+                                <button t-if="state.data.perms.money" class="btn btn-success"
+                                        t-att-disabled="state.busy" t-on-click="() => this.collect(court.reservation_id)">
+                                    COBRAR
+                                </button>
                                 <button class="btn btn-dark" t-att-disabled="state.busy"
                                         t-on-click="() => this.openFinish(court)">
                                     FINALIZAR JUEGO
@@ -87,6 +91,10 @@
                                     <div t-else="" class="o_grass_muted">
                                         Aún no es hora de iniciar este juego.
                                     </div>
+                                    <button t-if="state.data.perms.money" class="btn btn-light"
+                                            t-att-disabled="state.busy" t-on-click="() => this.collect(court.next.reservation_id)">
+                                        COBRAR ADELANTO
+                                    </button>
                                 </div>
                                 <a class="o_grass_link" href="#" t-on-click.prevent="() => this.openReservation(court)">
                                     Ver reserva

@@ -1,6 +1,6 @@
 {
     'name': 'Sistema de Gestión de Grass Sintético',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Services',
     'summary': 'Reservas, control de tiempo, cobros, ventas y caja para canchas de grass sintético',
     'description': """
@@ -8,6 +8,7 @@ Gestión integral de un negocio de alquiler de canchas de grass sintético.
 Fase 1-2: canchas, tarifas por día/horario, métodos de pago, ajustes y seguridad.
 Fase 3: reservas, calendario y disponibilidad en tiempo real.
 Fase 4: control de tiempo de juego con panel de canchas.
+Fase 5: cobros, pagos y comprobantes internos.
 """,
     'author': 'Grass Management',
     'license': 'LGPL-3',
@@ -16,6 +17,7 @@ Fase 4: control de tiempo de juego con panel de canchas.
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/sequence_data.xml',
+        'data/sequence_payment.xml',
         'data/payment_method_data.xml',
         'data/cron_data.xml',
         'views/grass_court_views.xml',
@@ -24,6 +26,8 @@ Fase 4: control de tiempo de juego con panel de canchas.
         'views/grass_reservation_views.xml',
         'views/grass_availability_views.xml',
         'views/grass_session_views.xml',
+        'views/grass_payment_views.xml',
+        'report/grass_reports.xml',
         'views/res_config_settings_views.xml',
         'views/grass_menus.xml',
     ],

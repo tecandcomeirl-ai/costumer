@@ -12,6 +12,9 @@
     <menuitem id="menu_grass_reservation" name="Reservas" parent="menu_grass_root"
               action="action_grass_reservation" sequence="15"/>
 
+    <menuitem id="menu_grass_payment" name="Pagos" parent="menu_grass_root"
+              action="action_grass_payment" sequence="16"
+              groups="grass_management.group_grass_receptionist"/>
     <menuitem id="menu_grass_session" name="Juegos" parent="menu_grass_root"
               action="action_grass_session" sequence="17"
               groups="grass_management.group_grass_supervisor"/>

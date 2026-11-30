@@ -14,7 +14,7 @@ EDITABLE_STATES = ('quote', 'reserved', 'confirmed')
 SCHEDULE_FIELDS = {'court_id', 'start_datetime', 'end_datetime', 'duration_minutes'}
 # Campos calculados que nadie puede escribir directamente (ni por RPC)
 PROTECTED_FIELDS = {'amount_untaxed', 'amount_tax', 'amount_extra', 'amount_total', 'amount_balance',
-                    'rate_hour', 'tariff_rule_id', 'reservation_date'}
+                    'rate_hour', 'tariff_rule_id', 'reservation_date', 'amount_paid', 'payment_status'}
 LOCK_NAMESPACE = 7301
 SLOT_MINUTES = 30
 
@@ -69,12 +69,15 @@ class GrassReservation(models.Model):
         string='Tiempo adicional', default=0.0, copy=False,
         help="Tiempo agregado y excedido durante el juego. Lo escribe el control de tiempo.")
     amount_total = fields.Monetary(string='Importe total', compute='_compute_amounts', store=True)
-    # Fase 5 convertirá este campo en la suma de grass.payment
-    amount_paid = fields.Monetary(string='Adelanto recibido', default=0.0, tracking=True, copy=False)
+    amount_paid = fields.Monetary(string='Pagado', compute='_compute_paid', store=True)
     amount_balance = fields.Monetary(
         string='Saldo pendiente', compute='_compute_balance', store=True)
-    payment_method_id = fields.Many2one(
-        'grass.payment.method', string='Método de pago', copy=False)
+    payment_status = fields.Selection([
+        ('unpaid', 'Sin pago'), ('partial', 'Pago parcial'), ('paid', 'Pagado'),
+    ], string='Estado de pago', compute='_compute_payment_status', store=True, index=True)
+    payment_ids = fields.One2many('grass.payment', 'reservation_id', string='Pagos')
+    payment_count = fields.Integer(compute='_compute_payment_count')
+    schedule_label = fields.Char(string='Horario', compute='_compute_schedule_label')
     notes = fields.Text(string='Observaciones')
     session_ids = fields.One2many('grass.session', 'reservation_id', string='Juegos')
     session_count = fields.Integer(compute='_compute_session_count')
@@ -209,6 +212,38 @@ class GrassReservation(models.Model):
         for res in self:
             res.session_count = len(res.session_ids)
 
+    def _register_payment(self, vals):
+        """Registra un pago de forma idempotente: la misma clave devuelve el pago ya existente."""
+        self.ensure_one()
+        if not self.env.user.has_group('grass_management.group_grass_receptionist'):
+            raise AccessError(_("No tiene permiso para registrar pagos."))
+        self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", (7303, self.id))
+        key = vals.get('idempotency_key')
+        if key:
+            existing = self.env['grass.payment'].search([('idempotency_key', '=', key)], limit=1)
+            if existing:
+                return existing
+        return self.env['grass.payment'].create(dict(vals, reservation_id=self.id))
+
+    def action_register_payment(self):
+        self.ensure_one()
+        if self.state not in ('reserved', 'confirmed', 'in_game', 'finished'):
+            raise UserError(_("Reserve o confirme la reserva antes de cobrar."))
+        if self.currency_id.is_zero(self.amount_balance) or self.amount_balance < 0:
+            raise UserError(_("La reserva %s no tiene saldo pendiente.", self.name))
+        return {
+            'type': 'ir.actions.act_window', 'name': _('Registrar pago'),
+            'res_model': 'grass.payment.wizard', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_reservation_id': self.id},
+        }
+
+    def action_view_payments(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window', 'name': _('Pagos'), 'res_model': 'grass.payment',
+            'view_mode': 'list,form', 'domain': [('reservation_id', '=', self.id)],
+        }
+
     def action_view_session(self):
         self.ensure_one()
         return {
@@ -240,10 +275,36 @@ class GrassReservation(models.Model):
             res.amount_tax = tax
             res.amount_total = total + (res.amount_extra or 0.0)
 
+    @api.depends('payment_ids.amount', 'payment_ids.state')
+    def _compute_paid(self):
+        for res in self:
+            res.amount_paid = sum(res.payment_ids.filtered(lambda p: p.state == 'posted').mapped('amount'))
+
     @api.depends('amount_total', 'amount_paid')
     def _compute_balance(self):
         for res in self:
             res.amount_balance = res.amount_total - res.amount_paid
+
+    @api.depends('amount_total', 'amount_paid')
+    def _compute_payment_status(self):
+        for res in self:
+            currency = res.currency_id or self.env.company.currency_id
+            if res.amount_total and currency.is_zero(res.amount_total - res.amount_paid):
+                res.payment_status = 'paid'
+            elif res.amount_paid > 0:
+                res.payment_status = 'partial'
+            else:
+                res.payment_status = 'unpaid'
+
+    @api.depends('payment_ids')
+    def _compute_payment_count(self):
+        for res in self:
+            res.payment_count = len(res.payment_ids)
+
+    @api.depends('start_datetime', 'end_datetime', 'court_id')
+    def _compute_schedule_label(self):
+        for res in self:
+            res.schedule_label = res._format_local_range() if res.start_datetime and res.end_datetime else ''
 
     # ------------------------------------------------------------------
     # Validaciones
@@ -305,14 +366,14 @@ class GrassReservation(models.Model):
                 "La cancha %(court)s ya está ocupada en ese horario por la reserva %(number)s (%(range)s).",
                 court=self.court_id.name, number=conflict.name, range=conflict._format_local_range()))
 
-    @api.constrains('amount_paid', 'amount_total', 'payment_method_id', 'state')
+    @api.constrains('amount_paid', 'amount_total', 'state')
     def _check_payment(self):
         for res in self:
-            if res.state in EDITABLE_STATES:
-                if res.amount_paid > res.amount_total:
-                    raise ValidationError(_("El adelanto no puede superar el importe total de la reserva."))
-                if res.amount_paid > 0 and not res.payment_method_id:
-                    raise ValidationError(_("Seleccione el método de pago del adelanto."))
+            if res.state in EDITABLE_STATES and \
+                    res.currency_id.compare_amounts(res.amount_paid, res.amount_total) > 0:
+                raise ValidationError(_(
+                    "El importe total no puede quedar por debajo de lo ya cobrado (%s).",
+                    res.currency_id.format(res.amount_paid)))
 
     # ------------------------------------------------------------------
     # CRUD con control de permisos

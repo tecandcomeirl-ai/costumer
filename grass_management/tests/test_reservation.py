@@ -109,14 +109,16 @@ class TestGrassReservation(TransactionCase):
             res.action_reserve()
 
     # --- pagos y permisos --------------------------------------------
-    def test_advance_validations(self):
+    def test_amount_paid_follows_payments(self):
         res = self._book()
-        with self.assertRaises(ValidationError):
-            res.amount_paid = 20                       # sin método de pago
-        res.write({'amount_paid': 20, 'payment_method_id': self.cash.id})
+        res.action_reserve()
+        self.env['grass.payment'].create({
+            'reservation_id': res.id, 'amount': 20, 'method_id': self.cash.id})
+        self.assertEqual(res.amount_paid, 20)
         self.assertEqual(res.amount_balance, 40)
-        with self.assertRaises(ValidationError):
-            res.amount_paid = 100                      # más que el total
+        with self.assertRaises(ValidationError):       # más que el saldo
+            self.env['grass.payment'].create({
+                'reservation_id': res.id, 'amount': 100, 'method_id': self.cash.id})
 
     def test_state_and_amount_protected(self):
         res = self._book().with_user(self.receptionist)
