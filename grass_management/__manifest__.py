@@ -1,0 +1,41 @@
+{
+    'name': 'Sistema de Gestión de Grass Sintético',
+    'version': '19.0.1.0.0',
+    'category': 'Services',
+    'summary': 'Reservas, control de tiempo, cobros, ventas y caja para canchas de grass sintético',
+    'description': """
+Gestión integral de un negocio de alquiler de canchas de grass sintético.
+Fase 1-2: canchas, tarifas por día/horario, métodos de pago, ajustes y seguridad.
+Fase 3: reservas, calendario y disponibilidad en tiempo real.
+Fase 4: control de tiempo de juego con panel de canchas.
+""",
+    'author': 'Grass Management',
+    'license': 'LGPL-3',
+    'depends': ['base', 'mail', 'contacts', 'product', 'stock', 'web'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/sequence_data.xml',
+        'data/payment_method_data.xml',
+        'data/cron_data.xml',
+        'views/grass_court_views.xml',
+        'views/grass_tariff_rule_views.xml',
+        'views/grass_payment_method_views.xml',
+        'views/grass_reservation_views.xml',
+        'views/grass_availability_views.xml',
+        'views/grass_session_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/grass_menus.xml',
+    ],
+    'demo': ['demo/grass_demo.xml', 'demo/grass_reservation_demo.xml'],
+    'assets': {
+        'web.assets_backend': [
+            'grass_management/static/src/scss/*.scss',
+            'grass_management/static/src/js/*.js',
+            'grass_management/static/src/xml/*.xml',
+        ],
+    },
+    'post_init_hook': 'post_init_hook',
+    'application': True,
+    'installable': True,
+}

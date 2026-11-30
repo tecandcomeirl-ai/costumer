@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="grass_management.CourtPanel">
+        <div class="o_grass_panel">
+            <div class="o_grass_panel_legend">
+                <span class="o_grass_chip o_grass_available">Disponible</span>
+                <span class="o_grass_chip o_grass_reserved">Reservada</span>
+                <span class="o_grass_chip o_grass_playing">En juego</span>
+                <span class="o_grass_chip o_grass_time_up">Tiempo finalizado</span>
+                <span class="o_grass_chip o_grass_maintenance">Mantenimiento</span>
+            </div>
+            <div class="o_grass_panel_grid" t-if="state.data">
+                <t t-foreach="state.data.courts" t-as="court" t-key="court.id">
+                    <div t-att-class="cardClass(court)">
+                        <div class="o_grass_card_head">
+                            <span class="o_grass_card_title" t-esc="court.name"/>
+                            <span class="o_grass_card_badge" t-esc="badgeText(court)"/>
+                        </div>
+
+                        <!-- Juego en curso -->
+                        <t t-if="court.session_id">
+                            <div class="o_grass_customer" t-esc="court.partner"/>
+                            <div class="o_grass_muted">
+                                Programado <t t-esc="court.scheduled_start"/> - <t t-esc="court.scheduled_end"/>
+                                · Inició <t t-esc="court.started_label"/>
+                            </div>
+                            <div t-if="visualState(court) === 'time_up'" class="o_grass_alert_time_up">
+                                ¡TIEMPO CUMPLIDO!
+                            </div>
+                            <div t-elif="visualState(court) === 'warning'" class="o_grass_alert_warning">
+                                Quedan menos de <t t-esc="state.data.alert_minutes"/> minutos
+                            </div>
+                            <div class="o_grass_clock">
+                                <div class="o_grass_clock_label">Tiempo restante</div>
+                                <div class="o_grass_clock_value" t-esc="fmt(remaining(court))"/>
+                            </div>
+                            <div class="o_grass_stats">
+                                <div><span>Transcurrido</span><b t-esc="fmt(elapsed(court))"/></div>
+                                <div><span>Importe acumulado</span><b t-esc="court.amount_label"/></div>
+                            </div>
+                            <div class="o_grass_muted" t-if="court.extra_minutes or court.free_minutes">
+                                Contratado <t t-esc="court.contracted_minutes"/> min
+                                <t t-if="court.extra_minutes"> · +<t t-esc="court.extra_minutes"/> min agregados</t>
+                                <t t-if="court.free_minutes"> · +<t t-esc="court.free_minutes"/> min prórroga</t>
+                            </div>
+                            <div class="o_grass_actions">
+                                <button t-if="court.session_state === 'running'" class="btn btn-warning"
+                                        t-att-disabled="state.busy" t-on-click="() => this.pause(court)">
+                                    PAUSAR TIEMPO
+                                </button>
+                                <button t-else="" class="btn btn-success"
+                                        t-att-disabled="state.busy" t-on-click="() => this.resume(court)">
+                                    REANUDAR
+                                </button>
+                                <button t-if="state.data.perms.money" class="btn btn-light"
+                                        t-att-disabled="state.busy" t-on-click="() => this.openAddTime(court)">
+                                    AGREGAR TIEMPO
+                                </button>
+                                <button t-if="state.data.perms.money" class="btn btn-light"
+                                        t-att-disabled="state.busy" t-on-click="() => this.openExtension(court)">
+                                    REGISTRAR PRÓRROGA
+                                </button>
+                                <button class="btn btn-dark" t-att-disabled="state.busy"
+                                        t-on-click="() => this.openFinish(court)">
+                                    FINALIZAR JUEGO
+                                </button>
+                            </div>
+                            <a class="o_grass_link" href="#" t-on-click.prevent="() => this.openReservation(court)">
+                                Ver reserva <t t-esc="court.reservation_name"/>
+                            </a>
+                        </t>
+
+                        <!-- Sin juego -->
+                        <t t-else="">
+                            <t t-if="court.next">
+                                <div class="o_grass_customer" t-esc="court.next.partner"/>
+                                <div class="o_grass_muted">
+                                    Reserva <t t-esc="court.next.name"/> ·
+                                    <t t-esc="court.next.start_label"/> - <t t-esc="court.next.end_label"/>
+                                </div>
+                                <div class="o_grass_muted">Saldo: <t t-esc="court.next.balance_label"/></div>
+                                <div class="o_grass_actions">
+                                    <button t-if="court.next.can_start and court.state !== 'maintenance'" class="btn btn-danger"
+                                            t-att-disabled="state.busy" t-on-click="() => this.startGame(court)">
+                                        INICIAR JUEGO
+                                    </button>
+                                    <div t-else="" class="o_grass_muted">
+                                        Aún no es hora de iniciar este juego.
+                                    </div>
+                                </div>
+                                <a class="o_grass_link" href="#" t-on-click.prevent="() => this.openReservation(court)">
+                                    Ver reserva
+                                </a>
+                            </t>
+                            <t t-elif="court.state === 'available'">
+                                <div class="o_grass_free_text">Cancha libre</div>
+                                <div class="o_grass_actions">
+                                    <button t-if="state.data.perms.reserve" class="btn btn-light"
+                                            t-on-click="() => this.newReservation(court)">
+                                        RESERVAR AHORA
+                                    </button>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="o_grass_free_text">Fuera de servicio</div>
+                            </t>
+                        </t>
+                    </div>
+                </t>
+                <p t-if="!state.data.courts.length" class="p-4 text-muted">No hay canchas registradas.</p>
+            </div>
+
+            <!-- Diálogos -->
+            <div t-if="state.dialog" class="o_grass_modal_backdrop" t-on-click="closeDialog">
+                <div class="o_grass_modal" t-on-click.stop="noop">
+                    <t t-if="state.dialog.type === 'add_time'">
+                        <h4>Agregar tiempo · <t t-esc="state.dialog.court.name"/></h4>
+                        <div class="o_grass_quick">
+                            <button t-foreach="[15, 30, 60]" t-as="m" t-key="m"
+                                    t-att-class="'btn ' + (state.dialog.minutes === m ? 'btn-primary' : 'btn-secondary')"
+                                    t-on-click="() => this.setAddMinutes(m)">+<t t-esc="m"/> min</button>
+                        </div>
+                        <label class="mt-3">Minutos</label>
+                        <input type="number" min="1" max="240" class="form-control"
+                               t-att-value="state.dialog.minutes" t-on-input="onMinutesInput"/>
+                        <p class="mt-2 fw-bold" t-esc="state.dialog.price"/>
+                        <div class="o_grass_modal_actions">
+                            <button class="btn btn-secondary" t-on-click="closeDialog">Cancelar</button>
+                            <button class="btn btn-primary" t-att-disabled="state.busy or !state.dialog.minutes"
+                                    t-on-click="confirmAddTime">Agregar y cobrar</button>
+                        </div>
+                    </t>
+                    <t t-elif="state.dialog.type === 'extension'">
+                        <h4>Registrar prórroga · <t t-esc="state.dialog.court.name"/></h4>
+                        <p class="text-muted">Minutos de cortesía, sin cobro. Queda registrado con su motivo.</p>
+                        <label>Minutos</label>
+                        <input type="number" min="1" class="form-control"
+                               t-att-value="state.dialog.minutes" t-on-input="onExtensionMinutes"/>
+                        <label class="mt-2">Motivo</label>
+                        <textarea class="form-control" rows="2" t-att-value="state.dialog.note"
+                                  t-on-input="onNoteInput"/>
+                        <div class="o_grass_modal_actions">
+                            <button class="btn btn-secondary" t-on-click="closeDialog">Cancelar</button>
+                            <button class="btn btn-primary"
+                                    t-att-disabled="state.busy or !state.dialog.minutes or !state.dialog.note"
+                                    t-on-click="confirmExtension">Registrar</button>
+                        </div>
+                    </t>
+                    <t t-elif="state.dialog.type === 'finish'">
+                        <h4>Finalizar juego · <t t-esc="state.dialog.court.name"/></h4>
+                        <p>Cliente: <b t-esc="state.dialog.court.partner"/></p>
+                        <p>Importe acumulado: <b t-esc="state.dialog.court.amount_label"/></p>
+                        <p class="text-muted">El exceso de tiempo se calcula al finalizar según la tolerancia configurada.</p>
+                        <div class="o_grass_modal_actions">
+                            <button class="btn btn-secondary" t-on-click="closeDialog">Volver</button>
+                            <button class="btn btn-dark" t-att-disabled="state.busy"
+                                    t-on-click="confirmFinish">Finalizar juego</button>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

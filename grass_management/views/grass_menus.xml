@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_grass_root" name="Grass Sintético" sequence="40"
+              groups="grass_management.group_grass_operator"/>
+
+    <menuitem id="menu_grass_court_panel" name="Panel de canchas" parent="menu_grass_root"
+              action="action_grass_court_panel" sequence="1"/>
+    <menuitem id="menu_grass_availability" name="Disponibilidad" parent="menu_grass_root"
+              action="action_grass_availability" sequence="5"/>
+    <menuitem id="menu_grass_reservation_today" name="Reservas de hoy" parent="menu_grass_root"
+              action="action_grass_reservation_today" sequence="10"/>
+    <menuitem id="menu_grass_reservation" name="Reservas" parent="menu_grass_root"
+              action="action_grass_reservation" sequence="15"/>
+
+    <menuitem id="menu_grass_session" name="Juegos" parent="menu_grass_root"
+              action="action_grass_session" sequence="17"
+              groups="grass_management.group_grass_supervisor"/>
+    <menuitem id="menu_grass_session_event" name="Eventos de juego" parent="menu_grass_root"
+              action="action_grass_session_event" sequence="18"
+              groups="grass_management.group_grass_supervisor"/>
+    <menuitem id="menu_grass_court" name="Canchas" parent="menu_grass_root"
+              action="action_grass_court" sequence="20"/>
+
+    <menuitem id="menu_grass_customers" name="Clientes" parent="menu_grass_root"
+              action="contacts.action_contacts" sequence="30"
+              groups="grass_management.group_grass_receptionist"/>
+
+    <menuitem id="menu_grass_config" name="Configuración" parent="menu_grass_root"
+              sequence="100" groups="grass_management.group_grass_admin"/>
+    <menuitem id="menu_grass_tariff_rule" name="Tarifas" parent="menu_grass_config"
+              action="action_grass_tariff_rule" sequence="10"/>
+    <menuitem id="menu_grass_payment_method" name="Métodos de pago" parent="menu_grass_config"
+              action="action_grass_payment_method" sequence="20"/>
+    <menuitem id="menu_grass_settings" name="Ajustes" parent="menu_grass_config"
+              action="action_grass_settings" sequence="30"/>
+</odoo>

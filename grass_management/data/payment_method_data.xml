@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="payment_method_cash" model="grass.payment.method">
+        <field name="name">Efectivo</field>
+        <field name="code">cash</field>
+        <field name="method_type">cash</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="payment_method_yape" model="grass.payment.method">
+        <field name="name">Yape</field>
+        <field name="code">yape</field>
+        <field name="method_type">yape</field>
+        <field name="requires_reference" eval="True"/>
+        <field name="sequence">2</field>
+    </record>
+    <record id="payment_method_plin" model="grass.payment.method">
+        <field name="name">Plin</field>
+        <field name="code">plin</field>
+        <field name="method_type">plin</field>
+        <field name="requires_reference" eval="True"/>
+        <field name="sequence">3</field>
+    </record>
+    <record id="payment_method_transfer" model="grass.payment.method">
+        <field name="name">Transferencia bancaria</field>
+        <field name="code">transfer</field>
+        <field name="method_type">transfer</field>
+        <field name="requires_reference" eval="True"/>
+        <field name="sequence">4</field>
+    </record>
+    <record id="payment_method_card" model="grass.payment.method">
+        <field name="name">Tarjeta</field>
+        <field name="code">card</field>
+        <field name="method_type">card</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="payment_method_other" model="grass.payment.method">
+        <field name="name">Otros</field>
+        <field name="code">other</field>
+        <field name="method_type">other</field>
+        <field name="sequence">6</field>
+    </record>
+</odoo>

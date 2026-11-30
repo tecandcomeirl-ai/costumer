@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_grass_reservation_list" model="ir.ui.view">
+        <field name="name">grass.reservation.list</field>
+        <field name="model">grass.reservation</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('cancelled', 'no_show')"
+                  decoration-info="state == 'reserved'"
+                  decoration-success="state == 'confirmed'"
+                  decoration-danger="state == 'in_game'">
+                <field name="name"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="court_id"/>
+                <field name="partner_id"/>
+                <field name="customer_phone" optional="show"/>
+                <field name="duration_minutes" optional="hide"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="amount_paid" sum="Adelantos" optional="show"/>
+                <field name="amount_balance" sum="Saldo" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'reserved'"
+                       decoration-success="state in ('confirmed', 'finished')"
+                       decoration-danger="state == 'in_game'"
+                       decoration-muted="state in ('quote', 'cancelled', 'no_show')"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_reservation_form" model="ir.ui.view">
+        <field name="name">grass.reservation.form</field>
+        <field name="model">grass.reservation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start_game" type="object" string="Iniciar juego" class="btn-primary"
+                            invisible="state not in ('reserved', 'confirmed')"
+                            groups="grass_management.group_grass_operator"/>
+                    <button name="action_reserve" type="object" string="Reservar" class="btn-primary"
+                            invisible="state != 'quote'"/>
+                    <button name="action_confirm" type="object" string="Confirmar" class="btn-primary"
+                            invisible="state != 'reserved'"/>
+                    <button name="action_no_show" type="object" string="No asistió"
+                            invisible="state not in ('reserved', 'confirmed')"
+                            confirm="¿Marcar la reserva como 'No asistió'?"/>
+                    <button name="action_cancel" type="object" string="Cancelar reserva"
+                            invisible="state not in ('quote', 'reserved', 'confirmed')"
+                            confirm="¿Cancelar esta reserva?"/>
+                    <button name="action_reset_quote" type="object" string="Volver a cotización"
+                            invisible="state not in ('cancelled', 'no_show')"
+                            groups="grass_management.group_grass_supervisor"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="quote,reserved,confirmed,in_game,finished"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_session" type="object" class="oe_stat_button"
+                                icon="fa-clock-o" invisible="session_count == 0">
+                            <field name="session_count" widget="statinfo" string="Juego"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Cliente y cancha">
+                            <field name="partner_id" readonly="state not in ('quote', 'reserved', 'confirmed')"
+                                   options="{'no_open': True}"/>
+                            <field name="customer_phone" widget="phone"
+                                   readonly="state not in ('quote', 'reserved', 'confirmed')"/>
+                            <field name="court_id" domain="[('manual_status', '=', 'active')]"
+                                   options="{'no_create': True}"
+                                   readonly="state not in ('quote', 'reserved', 'confirmed')"/>
+                        </group>
+                        <group string="Horario">
+                            <field name="start_datetime" readonly="state not in ('quote', 'reserved', 'confirmed')"/>
+                            <field name="duration_minutes" readonly="state not in ('quote', 'reserved', 'confirmed')"/>
+                            <field name="end_datetime" readonly="state not in ('quote', 'reserved', 'confirmed')"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Importe">
+                            <field name="rate_hour"/>
+                            <field name="amount_untaxed"/>
+                            <field name="amount_tax"/>
+                            <field name="amount_extra"/>
+                            <field name="amount_total" class="fw-bold"/>
+                        </group>
+                        <group string="Pago">
+                            <field name="amount_paid" readonly="state not in ('quote', 'reserved', 'confirmed')"/>
+                            <field name="payment_method_id" options="{'no_create': True}"
+                                   required="amount_paid &gt; 0"
+                                   readonly="state not in ('quote', 'reserved', 'confirmed')"/>
+                            <field name="amount_balance" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Observaciones" name="notes">
+                            <field name="notes" placeholder="Observaciones de la reserva..."/>
+                        </page>
+                        <page string="Información" name="info">
+                            <group>
+                                <field name="reservation_date"/>
+                                <field name="tariff_rule_id"/>
+                                <field name="user_id"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_reservation_kanban" model="ir.ui.view">
+        <field name="name">grass.reservation.kanban</field>
+        <field name="model">grass.reservation</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="false" records_draggable="false">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="partner_id" class="fw-bold"/>
+                            <field name="name" class="text-muted"/>
+                        </div>
+                        <div><field name="court_id"/></div>
+                        <div class="text-muted">
+                            <field name="start_datetime"/> → <field name="end_datetime" widget="datetime"/>
+                        </div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <field name="amount_total"/>
+                            <span t-if="record.amount_balance.raw_value &gt; 0" class="text-danger">
+                                Saldo: <field name="amount_balance"/>
+                            </span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_grass_reservation_calendar" model="ir.ui.view">
+        <field name="name">grass.reservation.calendar</field>
+        <field name="model">grass.reservation</field>
+        <field name="arch" type="xml">
+            <calendar string="Reservas" date_start="start_datetime" date_stop="end_datetime"
+                      mode="week" scales="day,week,month" color="court_id"
+                      quick_create="0" event_open_popup="1">
+                <field name="court_id" filters="1"/>
+                <field name="partner_id"/>
+                <field name="customer_phone"/>
+                <field name="state"/>
+                <field name="amount_total"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_grass_reservation_search" model="ir.ui.view">
+        <field name="name">grass.reservation.search</field>
+        <field name="model">grass.reservation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Reserva / Cliente"
+                       filter_domain="['|', ('name', 'ilike', self), ('partner_id', 'ilike', self)]"/>
+                <field name="customer_phone"/>
+                <field name="court_id"/>
+                <field name="user_id"/>
+                <filter name="today" string="Hoy"
+                        domain="[('reservation_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="tomorrow" string="Mañana"
+                        domain="[('reservation_date', '=', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="active" string="Activas" domain="[('state', 'not in', ('cancelled', 'no_show'))]"/>
+                <filter name="pending_payment" string="Con saldo pendiente"
+                        domain="[('amount_balance', '&gt;', 0), ('state', 'not in', ('quote', 'cancelled', 'no_show'))]"/>
+                <filter name="in_game" string="En juego" domain="[('state', '=', 'in_game')]"/>
+                <separator/>
+                <filter name="group_court" string="Cancha" context="{'group_by': 'court_id'}"/>
+                <filter name="group_date" string="Día" context="{'group_by': 'reservation_date:day'}"/>
+                <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                <filter name="group_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_reservation" model="ir.actions.act_window">
+        <field name="name">Reservas</field>
+        <field name="res_model">grass.reservation</field>
+        <field name="view_mode">calendar,list,kanban,form</field>
+        <field name="search_view_id" ref="view_grass_reservation_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registre la primera reserva</p>
+            <p>Haga clic en el calendario o use la grilla de disponibilidad para reservar en pocos pasos.</p>
+        </field>
+    </record>
+
+    <record id="action_grass_reservation_today" model="ir.actions.act_window">
+        <field name="name">Reservas de hoy</field>
+        <field name="res_model">grass.reservation</field>
+        <field name="view_mode">list,calendar,kanban,form</field>
+        <field name="search_view_id" ref="view_grass_reservation_search"/>
+        <field name="context">{'search_default_today': 1, 'search_default_active': 1}</field>
+    </record>
+</odoo>

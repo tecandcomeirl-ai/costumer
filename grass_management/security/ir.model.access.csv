@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_grass_court_operator,grass.court operator,model_grass_court,group_grass_operator,1,0,0,0
+access_grass_court_supervisor,grass.court supervisor,model_grass_court,group_grass_supervisor,1,1,0,0
+access_grass_court_admin,grass.court admin,model_grass_court,group_grass_admin,1,1,1,1
+access_grass_tariff_rule_operator,grass.tariff.rule operator,model_grass_tariff_rule,group_grass_operator,1,0,0,0
+access_grass_tariff_rule_admin,grass.tariff.rule admin,model_grass_tariff_rule,group_grass_admin,1,1,1,1
+access_grass_payment_method_operator,grass.payment.method operator,model_grass_payment_method,group_grass_operator,1,0,0,0
+access_grass_payment_method_admin,grass.payment.method admin,model_grass_payment_method,group_grass_admin,1,1,1,1
+access_grass_reservation_operator,grass.reservation operator,model_grass_reservation,group_grass_operator,1,0,0,0
+access_grass_reservation_receptionist,grass.reservation receptionist,model_grass_reservation,group_grass_receptionist,1,1,1,0
+access_grass_reservation_admin,grass.reservation admin,model_grass_reservation,group_grass_admin,1,1,1,1
+access_grass_session_operator,grass.session operator,model_grass_session,group_grass_operator,1,0,0,0
+access_grass_session_event_operator,grass.session.event operator,model_grass_session_event,group_grass_operator,1,0,0,0
