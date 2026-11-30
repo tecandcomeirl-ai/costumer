@@ -5,8 +5,8 @@ class PosOrder(models.Model):
     _inherit = 'pos.order'
 
     lottery_ticket_id = fields.Many2one('lottery.ticket', string='Ticket de Sorteo', readonly=True)
-    lottery_ticket_code = fields.Char(related='lottery_ticket_id.name', string='Código Ticket', readonly=True)
-    lottery_ticket_qr = fields.Binary(related='lottery_ticket_id.qr_image', string='QR Ticket', readonly=True)
+    x_lottery_code = fields.Char(related='lottery_ticket_id.name', string='Código Ticket', readonly=True)
+    x_lottery_qr = fields.Binary(related='lottery_ticket_id.qr_image', string='QR Ticket', readonly=True)
 
     @api.model
     def _process_order(self, order, draft, existing_order):

@@ -17,7 +17,6 @@
     'assets': {
         'point_of_sale._assets_pos': [
             'lottery_qr/static/src/xml/order_receipt_inherit.xml',
-            'lottery_qr/static/src/js/pos_order_lottery.js',
         ],
     },
     'installable': True,
