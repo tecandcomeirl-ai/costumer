@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_lottery_ticket_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="ticket">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif;">
+                        <div style="text-align:center; border:3px dashed #333; padding:20px; margin:20px auto; max-width:500px;">
+                            <h2 style="margin:0 0 10px 0;">TICKET DE SORTEO</h2>
+                            <p style="font-size:14px; margin:5px 0;"><strong>Campaña:</strong> <t t-esc="ticket.campaign_id.name"/></p>
+                            <p style="font-size:14px; margin:5px 0;"><strong>Cliente:</strong> <t t-esc="ticket.partner_id.name or 'Cliente Generico'"/></p>
+                            <p style="font-size:18px; margin:15px 0;"><strong>Codigo:</strong> <span t-esc="ticket.name"/></p>
+                            <div style="margin:20px 0;">
+                                <img t-if="ticket.qr_image" t-att-src="'data:image/png;base64,' + str(ticket.qr_image)" style="width:180px; height:180px;"/>
+                            </div>
+                            <p style="font-size:12px; margin:5px 0;">Escanea el codigo QR para validar el resultado.</p>
+                            <p t-if="ticket.claim_deadline" style="font-size:12px; margin:5px 0;"><strong>Fecha limite:</strong> <t t-esc="ticket.claim_deadline"/></p>
+                            <p style="font-size:10px; margin-top:15px; color:#666;">Conserva este ticket. Es tu comprobante de participacion.</p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="paperformat_lottery_ticket" model="report.paperformat">
+        <field name="name">Ticket Sorteo 80mm</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_height">150</field>
+        <field name="page_width">80</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_lottery_ticket" model="ir.actions.report">
+        <field name="name">Ticket de Sorteo</field>
+        <field name="model">lottery.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">lottery_qr.report_lottery_ticket_document</field>
+        <field name="report_file">lottery_qr.report_lottery_ticket_document</field>
+        <field name="print_report_name">'TicketSorteo-%s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_lottery_ticket"/>
+        <field name="binding_model_id" ref="model_lottery_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

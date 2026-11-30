@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_lottery_campaign_user,lottery.campaign.user,model_lottery_campaign,group_lottery_user,1,0,0,0
+access_lottery_campaign_manager,lottery.campaign.manager,model_lottery_campaign,group_lottery_manager,1,1,1,1
+access_lottery_prize_user,lottery.prize.user,model_lottery_prize,group_lottery_user,1,0,0,0
+access_lottery_prize_manager,lottery.prize.manager,model_lottery_prize,group_lottery_manager,1,1,1,1
+access_lottery_ticket_user,lottery.ticket.user,model_lottery_ticket,group_lottery_user,1,1,1,0
+access_lottery_ticket_manager,lottery.ticket.manager,model_lottery_ticket,group_lottery_manager,1,1,1,1

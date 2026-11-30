@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_lottery_user" model="res.groups">
+        <field name="name">Usuario de Sorteos</field>
+        <field name="category_id" ref="base.module_category_sales_point_of_sale"/>
+    </record>
+    <record id="group_lottery_manager" model="res.groups">
+        <field name="name">Administrador de Sorteos</field>
+        <field name="category_id" ref="base.module_category_sales_point_of_sale"/>
+        <field name="implied_ids" eval="[(4, ref('group_lottery_user'))]"/>
+    </record>
+</odoo>

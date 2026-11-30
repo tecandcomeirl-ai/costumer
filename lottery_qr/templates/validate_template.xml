@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="validate_template" name="Validar Ticket de Sorteo">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card shadow">
+                            <div class="card-body text-center">
+                                <h2 class="mb-4">Validar Ticket de Sorteo</h2>
+                                <form method="get" action="/lottery/validate" class="mb-4">
+                                    <div class="input-group">
+                                        <input type="text" name="code" class="form-control" placeholder="Ingresa tu codigo (ej. LOT-000001)" t-att-value="code"/>
+                                        <button type="submit" class="btn btn-primary">Validar</button>
+                                    </div>
+                                </form>
+                                <t t-if="error">
+                                    <div class="alert alert-danger" t-esc="error"/>
+                                </t>
+                                <t t-if="ticket">
+                                    <hr/>
+                                    <h4>Codigo: <strong t-esc="ticket.name"/></h4>
+                                    <p class="text-muted">Campaña: <t t-esc="ticket.campaign_id.name"/></p>
+                                    <t t-if="ticket.state == 'pending'">
+                                        <div class="alert alert-info">Tu codigo es valido. El sorteo se realizara proximamente.</div>
+                                    </t>
+                                    <t t-if="ticket.state == 'winner'">
+                                        <div class="alert alert-success">
+                                            <h4>FELICIDADES! GANASTE:</h4>
+                                            <p class="fs-5"><strong t-esc="ticket.prize_id.name"/></p>
+                                            <p t-if="ticket.claim_deadline">Presenta este codigo antes del <strong t-esc="ticket.claim_deadline"/></p>
+                                        </div>
+                                    </t>
+                                    <t t-if="ticket.state == 'claimed'">
+                                        <div class="alert alert-secondary">Este ticket ya fue reclamado.</div>
+                                    </t>
+                                    <t t-if="ticket.state == 'not_winner'">
+                                        <div class="alert alert-warning">Gracias por participar. Esta vez no ganaste.</div>
+                                    </t>
+                                    <t t-if="ticket.state == 'expired'">
+                                        <div class="alert alert-secondary">El plazo para reclamar este premio ha expirado.</div>
+                                    </t>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
