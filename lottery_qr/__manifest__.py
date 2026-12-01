@@ -14,6 +14,9 @@
         'templates/validate_template.xml',
         'report/report_lottery_ticket.xml',
     ],
+    'demo': [
+        'demo/lottery_demo.xml',
+    ],
     'assets': {
         'point_of_sale._assets_pos': [
             'lottery_qr/static/src/xml/order_receipt_inherit.xml',

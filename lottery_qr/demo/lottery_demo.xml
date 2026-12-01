@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="product_lottery_test" model="product.product">
+            <field name="name">Producto de Prueba - Sorteo QR</field>
+            <field name="list_price">100.00</field>
+            <field name="type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+        </record>
+
+        <record id="campaign_lottery_test" model="lottery.campaign">
+            <field name="name">Campaña de Prueba - Sorteo Noviembre</field>
+            <field name="date_start" eval="(DateTime.today() - timedelta(days=1)).strftime('%Y-%m-%d')"/>
+            <field name="date_end" eval="(DateTime.today() + timedelta(days=30)).strftime('%Y-%m-%d')"/>
+            <field name="draw_date" eval="(DateTime.today() + timedelta(days=31)).strftime('%Y-%m-%d')"/>
+            <field name="claim_deadline_days">15</field>
+            <field name="state">running</field>
+            <field name="product_ids" eval="[(4, ref('product_lottery_test'))]"/>
+        </record>
+
+        <record id="prize_lottery_1" model="lottery.prize">
+            <field name="name">Premio Mayor - TV 55"</field>
+            <field name="campaign_id" ref="campaign_lottery_test"/>
+            <field name="quantity">1</field>
+        </record>
+
+        <record id="prize_lottery_2" model="lottery.prize">
+            <field name="name">Cupón 20% Descuento</field>
+            <field name="campaign_id" ref="campaign_lottery_test"/>
+            <field name="quantity">5</field>
+        </record>
+
+        <record id="prize_lottery_3" model="lottery.prize">
+            <field name="name">Producto Gratis</field>
+            <field name="campaign_id" ref="campaign_lottery_test"/>
+            <field name="quantity">10</field>
+        </record>
+    </data>
+</odoo>
