@@ -44,6 +44,22 @@
                             <field name="grass_prices_include_tax"/>
                         </setting>
                     </block>
+                    <block title="Caja">
+                        <setting string="Exigir caja abierta para cobrar" help="Recomendado: todo cobro queda asignado a una caja y entra en el arqueo.">
+                            <field name="grass_require_cash_session"/>
+                        </setting>
+                    </block>
+                    <block title="Productos e inventario">
+                        <setting string="Almacén de golosinas" help="De aquí se descuenta el stock. Vacío = el primero de la compañía.">
+                            <field name="grass_warehouse_id" options="{'no_create': True}"/>
+                        </setting>
+                        <setting string="Permitir vender sin stock" help="Si está desactivado, no se puede vender más de lo disponible.">
+                            <field name="grass_allow_negative_stock"/>
+                        </setting>
+                        <setting string="Descuento máximo del cajero (%)" help="Más de este porcentaje requiere un supervisor.">
+                            <field name="grass_cashier_max_discount"/>
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>

@@ -13,3 +13,11 @@ access_grass_session_operator,grass.session operator,model_grass_session,group_g
 access_grass_session_event_operator,grass.session.event operator,model_grass_session_event,group_grass_operator,1,0,0,0
 access_grass_payment_operator,grass.payment operator,model_grass_payment,group_grass_operator,1,0,0,0
 access_grass_payment_receptionist,grass.payment receptionist,model_grass_payment,group_grass_receptionist,1,0,1,0
+access_grass_sale_receptionist,grass.sale receptionist,model_grass_sale,group_grass_receptionist,1,0,0,0
+access_grass_sale_cashier,grass.sale cashier,model_grass_sale,group_grass_cashier,1,1,1,0
+access_grass_sale_admin,grass.sale admin,model_grass_sale,group_grass_admin,1,1,1,1
+access_grass_sale_line_receptionist,grass.sale.line receptionist,model_grass_sale_line,group_grass_receptionist,1,0,0,0
+access_grass_sale_line_cashier,grass.sale.line cashier,model_grass_sale_line,group_grass_cashier,1,1,1,1
+access_grass_cash_session_cashier,grass.cash.session cashier,model_grass_cash_session,group_grass_cashier,1,1,1,0
+access_grass_cash_move_cashier,grass.cash.move cashier,model_grass_cash_move,group_grass_cashier,1,0,1,0
+access_grass_cash_count_line_cashier,grass.cash.count.line cashier,model_grass_cash_count_line,group_grass_cashier,1,0,0,0

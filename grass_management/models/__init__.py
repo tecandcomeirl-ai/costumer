@@ -7,3 +7,8 @@ from . import grass_reservation
 from . import grass_session_event
 from . import grass_session
 from . import grass_payment
+from . import product_template
+from . import grass_sale
+from . import grass_sale_line
+from . import grass_cash_move
+from . import grass_cash_session

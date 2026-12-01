@@ -124,6 +124,11 @@ export class GrassCourtPanel extends Component {
         return this.run(() => this.orm.call("grass.session", "action_resume", [[court.session_id]]));
     }
 
+    async openCash() {
+        const action = await this.orm.call("grass.cash.session", "action_open_cash", []);
+        await this.action.doAction(action);
+    }
+
     async collect(reservationId) {
         const action = await this.orm.call("grass.reservation", "action_register_payment", [
             [reservationId],

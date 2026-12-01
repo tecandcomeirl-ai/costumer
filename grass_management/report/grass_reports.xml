@@ -42,9 +42,10 @@
                     <table class="table table-sm table-borderless mb-0">
                         <tr><td>Fecha</td><td class="text-end" t-esc="o.date_label"/></tr>
                         <tr><td>Cliente</td><td class="text-end" t-esc="o.partner_id.name"/></tr>
-                        <tr><td>Reserva</td><td class="text-end" t-esc="o.reservation_id.name"/></tr>
-                        <tr><td>Cancha</td><td class="text-end" t-esc="o.court_id.name"/></tr>
-                        <tr><td>Horario</td><td class="text-end" t-esc="o.reservation_id.schedule_label"/></tr>
+                        <tr t-if="o.reservation_id"><td>Reserva</td><td class="text-end" t-esc="o.reservation_id.name"/></tr>
+                        <tr t-if="o.reservation_id"><td>Cancha</td><td class="text-end" t-esc="o.court_id.name"/></tr>
+                        <tr t-if="o.reservation_id"><td>Horario</td><td class="text-end" t-esc="o.reservation_id.schedule_label"/></tr>
+                        <tr t-if="o.sale_id"><td>Venta</td><td class="text-end" t-esc="o.sale_id.name"/></tr>
                         <tr><td>Concepto</td><td class="text-end"><span t-field="o.payment_type"/></td></tr>
                         <tr><td>Método</td><td class="text-end" t-esc="o.method_id.name"/></tr>
                         <tr t-if="o.reference"><td>N.º operación</td><td class="text-end" t-esc="o.reference"/></tr>
@@ -57,7 +58,13 @@
                                 <span t-field="o.amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                             </td>
                         </tr>
-                        <tr>
+                        <tr t-if="o.sale_id">
+                            <td>Total de la venta</td>
+                            <td class="text-end">
+                                <span t-field="o.sale_id.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr t-if="o.reservation_id">
                             <td>Total de la reserva</td>
                             <td class="text-end">
                                 <span t-field="o.reservation_id.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
@@ -74,6 +81,166 @@
                     <div class="text-center">
                         Atendido por: <span t-esc="o.user_id.name"/><br/>
                         <small>Documento interno, no válido como comprobante tributario.</small>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_grass_sale" model="ir.actions.report">
+        <field name="name">Comprobante interno de venta</field>
+        <field name="model">grass.sale</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">grass_management.report_sale_document</field>
+        <field name="report_file">grass_management.report_sale_document</field>
+        <field name="print_report_name">'Venta-%s' % (object.name or '').replace('/', '_')</field>
+        <field name="paperformat_id" ref="paperformat_grass_receipt"/>
+        <field name="binding_model_id" ref="model_grass_sale"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_sale_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-size: 11px;">
+                    <div class="text-center">
+                        <h5 class="mb-0" t-esc="o.company_id.name"/>
+                        <div t-if="o.company_id.vat">RUC: <span t-esc="o.company_id.vat"/></div>
+                        <div class="fw-bold mt-2">COMPROBANTE INTERNO DE VENTA</div>
+                        <div class="fw-bold" t-esc="o.name"/>
+                        <div t-if="o.state == 'cancelled'" class="fw-bold text-danger">*** ANULADA ***</div>
+                    </div>
+                    <hr/>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><td>Fecha</td><td class="text-end" t-esc="o.date_label"/></tr>
+                        <tr t-if="o.partner_id"><td>Cliente</td><td class="text-end" t-esc="o.partner_id.name"/></tr>
+                        <tr t-if="o.reservation_id"><td>Reserva</td><td class="text-end" t-esc="o.reservation_id.name"/></tr>
+                    </table>
+                    <hr/>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td>
+                                <span t-esc="line.product_id.display_name"/><br/>
+                                <small>
+                                    <span t-esc="'%g' % line.quantity"/> x
+                                    <span t-field="line.price_unit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    <t t-if="line.discount"> (-<span t-esc="'%g' % line.discount"/>%)</t>
+                                </small>
+                            </td>
+                            <td class="text-end">
+                                <span t-field="line.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                        </tr>
+                    </table>
+                    <hr/>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr t-if="o.amount_tax">
+                            <td>Impuesto incluido</td>
+                            <td class="text-end">
+                                <span t-field="o.amount_tax" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">TOTAL</td>
+                            <td class="text-end fw-bold">
+                                <span t-field="o.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr t-if="o.payment_mode == 'now'">
+                            <td>Pagado</td>
+                            <td class="text-end">
+                                <span t-field="o.amount_paid" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                (<span t-esc="', '.join(o.payment_ids.filtered(lambda p: p.state == 'posted').mapped('method_id.name'))"/>)
+                            </td>
+                        </tr>
+                        <tr t-if="o.payment_mode == 'reservation'">
+                            <td colspan="2">Cargado a la cuenta de la reserva</td>
+                        </tr>
+                    </table>
+                    <hr/>
+                    <div class="text-center">
+                        Atendido por: <span t-esc="o.user_id.name"/><br/>
+                        <small>Documento interno, no válido como comprobante tributario.</small>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_grass_cash_session" model="ir.actions.report">
+        <field name="name">Cierre de caja</field>
+        <field name="model">grass.cash.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">grass_management.report_cash_session_document</field>
+        <field name="report_file">grass_management.report_cash_session_document</field>
+        <field name="print_report_name">'Caja-%s' % (object.name or '').replace('/', '_')</field>
+        <field name="binding_model_id" ref="model_grass_cash_session"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_cash_session_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page">
+                    <h3 class="text-center">Cierre de caja <span t-esc="o.name"/></h3>
+                    <p class="text-center text-muted"><span t-esc="o.company_id.name"/></p>
+                    <table class="table table-sm table-borderless">
+                        <tr><td>Abierta por</td><td><span t-esc="o.user_id.name"/> · <span t-esc="o.opened_label"/></td></tr>
+                        <tr t-if="o.state == 'closed'"><td>Cerrada por</td><td><span t-esc="o.closed_by.name"/> · <span t-esc="o.closed_label"/></td></tr>
+                        <tr t-if="o.state == 'open'"><td colspan="2" class="text-danger fw-bold">CAJA AÚN ABIERTA (resumen parcial)</td></tr>
+                    </table>
+
+                    <h5>Cobros por método de pago</h5>
+                    <table class="table table-sm">
+                        <tr><td>Efectivo</td><td class="text-end"><span t-field="o.amount_cash"/></td></tr>
+                        <tr><td>Yape</td><td class="text-end"><span t-field="o.amount_yape"/></td></tr>
+                        <tr><td>Plin</td><td class="text-end"><span t-field="o.amount_plin"/></td></tr>
+                        <tr><td>Transferencias</td><td class="text-end"><span t-field="o.amount_transfer"/></td></tr>
+                        <tr><td>Tarjetas</td><td class="text-end"><span t-field="o.amount_card"/></td></tr>
+                        <tr><td>Otros</td><td class="text-end"><span t-field="o.amount_other"/></td></tr>
+                        <tr class="fw-bold"><td>Total cobrado</td><td class="text-end"><span t-field="o.amount_collected"/></td></tr>
+                        <tr><td>De los cuales: cobros de reservas</td><td class="text-end"><span t-field="o.amount_rentals"/></td></tr>
+                        <tr><td>De los cuales: ventas directas de productos</td><td class="text-end"><span t-field="o.amount_sales"/></td></tr>
+                    </table>
+
+                    <h5>Efectivo</h5>
+                    <table class="table table-sm">
+                        <tr><td>Saldo inicial</td><td class="text-end"><span t-field="o.opening_balance"/></td></tr>
+                        <tr><td>(+) Cobros en efectivo</td><td class="text-end"><span t-field="o.amount_cash"/></td></tr>
+                        <tr><td>(+) Otros ingresos</td><td class="text-end"><span t-field="o.amount_income"/></td></tr>
+                        <tr><td>(−) Egresos</td><td class="text-end"><span t-field="o.amount_expense"/></td></tr>
+                        <tr class="fw-bold"><td>Efectivo esperado</td><td class="text-end"><span t-field="o.expected_cash"/></td></tr>
+                        <t t-if="o.state == 'closed'">
+                            <tr class="fw-bold"><td>Efectivo contado</td><td class="text-end"><span t-field="o.counted_cash"/></td></tr>
+                            <tr class="fw-bold"><td>Diferencia</td><td class="text-end"><span t-field="o.difference"/></td></tr>
+                        </t>
+                    </table>
+                    <p t-if="o.close_notes"><b>Motivo / notas:</b> <span t-esc="o.close_notes"/></p>
+
+                    <t t-if="o.move_ids">
+                        <h5>Movimientos de caja</h5>
+                        <table class="table table-sm">
+                            <tr t-foreach="o.move_ids.filtered(lambda m: m.state == 'posted')" t-as="m">
+                                <td t-esc="m.name"/>
+                                <td t-esc="m.concept"/>
+                                <td><span t-field="m.move_type"/></td>
+                                <td class="text-end"><span t-field="m.amount"/></td>
+                            </tr>
+                        </table>
+                    </t>
+                    <t t-if="o.count_line_ids">
+                        <h5>Arqueo por denominaciones</h5>
+                        <table class="table table-sm">
+                            <tr t-foreach="o.count_line_ids" t-as="c">
+                                <td><span t-esc="'%.2f' % c.value"/></td>
+                                <td class="text-end"><span t-esc="c.quantity"/></td>
+                                <td class="text-end"><span t-field="c.subtotal"/></td>
+                            </tr>
+                        </table>
+                    </t>
+                    <div class="row mt-5">
+                        <div class="col-6 text-center">______________________<br/>Responsable de caja</div>
+                        <div class="col-6 text-center">______________________<br/>Supervisor</div>
                     </div>
                 </div>
             </t>

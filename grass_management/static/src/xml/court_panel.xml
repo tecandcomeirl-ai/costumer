@@ -2,6 +2,10 @@
 <templates xml:space="preserve">
     <t t-name="grass_management.CourtPanel">
         <div class="o_grass_panel">
+            <div t-if="state.data.cash.required and !state.data.cash.open" class="alert alert-warning d-flex align-items-center justify-content-between m-2">
+                <span><i class="fa fa-lock"/> Caja cerrada: no se pueden registrar cobros.</span>
+                <button t-if="state.data.cash.can_open" class="btn btn-warning" t-on-click="openCash">Abrir caja</button>
+            </div>
             <div class="o_grass_panel_legend">
                 <span class="o_grass_chip o_grass_available">Disponible</span>
                 <span class="o_grass_chip o_grass_reserved">Reservada</span>

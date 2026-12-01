@@ -374,6 +374,7 @@ class GrassSession(models.Model):
         return {
             'courts': rows,
             'alert_minutes': company.grass_alert_minutes,
+            'cash': self.env['grass.cash.session'].get_cash_status(),
             'default_start': fields.Datetime.to_string(now.replace(second=0, microsecond=0)),
             'perms': {
                 'operate': True,

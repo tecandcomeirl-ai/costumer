@@ -5,6 +5,9 @@
 
     <menuitem id="menu_grass_court_panel" name="Panel de canchas" parent="menu_grass_root"
               action="action_grass_court_panel" sequence="1"/>
+    <menuitem id="menu_grass_pos" name="Punto de venta" parent="menu_grass_root"
+              action="action_grass_pos" sequence="2"
+              groups="grass_management.group_grass_cashier"/>
     <menuitem id="menu_grass_availability" name="Disponibilidad" parent="menu_grass_root"
               action="action_grass_availability" sequence="5"/>
     <menuitem id="menu_grass_reservation_today" name="Reservas de hoy" parent="menu_grass_root"
@@ -15,6 +18,18 @@
     <menuitem id="menu_grass_payment" name="Pagos" parent="menu_grass_root"
               action="action_grass_payment" sequence="16"
               groups="grass_management.group_grass_receptionist"/>
+    <menuitem id="menu_grass_sale" name="Ventas" parent="menu_grass_root"
+              action="action_grass_sale" sequence="16"
+              groups="grass_management.group_grass_cashier"/>
+    <menuitem id="menu_grass_product" name="Productos e inventario" parent="menu_grass_root"
+              action="action_grass_product" sequence="19"
+              groups="grass_management.group_grass_cashier"/>
+    <menuitem id="menu_grass_cash" name="Caja" parent="menu_grass_root"
+              action="action_grass_cash_session" sequence="14"
+              groups="grass_management.group_grass_cashier"/>
+    <menuitem id="menu_grass_cash_move" name="Movimientos de caja" parent="menu_grass_root"
+              action="action_grass_cash_move" sequence="15"
+              groups="grass_management.group_grass_cashier"/>
     <menuitem id="menu_grass_session" name="Juegos" parent="menu_grass_root"
               action="action_grass_session" sequence="17"
               groups="grass_management.group_grass_supervisor"/>
@@ -32,6 +47,8 @@
               sequence="100" groups="grass_management.group_grass_admin"/>
     <menuitem id="menu_grass_tariff_rule" name="Tarifas" parent="menu_grass_config"
               action="action_grass_tariff_rule" sequence="10"/>
+    <menuitem id="menu_grass_product_category" name="Categorías de productos" parent="menu_grass_config"
+              action="action_grass_product_category" sequence="15"/>
     <menuitem id="menu_grass_payment_method" name="Métodos de pago" parent="menu_grass_config"
               action="action_grass_payment_method" sequence="20"/>
     <menuitem id="menu_grass_settings" name="Ajustes" parent="menu_grass_config"

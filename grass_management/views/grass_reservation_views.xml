@@ -98,6 +98,7 @@
                             <field name="amount_untaxed"/>
                             <field name="amount_tax"/>
                             <field name="amount_extra"/>
+                            <field name="amount_products"/>
                             <field name="amount_total" class="fw-bold"/>
                         </group>
                         <group string="Pago">
@@ -110,6 +111,18 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Consumos" name="consumptions" groups="grass_management.group_grass_receptionist">
+                            <field name="sale_ids" readonly="1">
+                                <list decoration-muted="state == 'cancelled'">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="payment_mode"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="state"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Pagos" name="payments">
                             <field name="payment_ids" readonly="1">
                                 <list decoration-muted="state == 'cancelled'">

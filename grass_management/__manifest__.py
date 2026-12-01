@@ -1,6 +1,6 @@
 {
     'name': 'Sistema de Gestión de Grass Sintético',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.3.0',
     'category': 'Services',
     'summary': 'Reservas, control de tiempo, cobros, ventas y caja para canchas de grass sintético',
     'description': """
@@ -9,6 +9,8 @@ Fase 1-2: canchas, tarifas por día/horario, métodos de pago, ajustes y segurid
 Fase 3: reservas, calendario y disponibilidad en tiempo real.
 Fase 4: control de tiempo de juego con panel de canchas.
 Fase 5: cobros, pagos y comprobantes internos.
+Fase 6: venta de golosinas y bebidas con inventario.
+Fase 7: caja, arqueo y cierre.
 """,
     'author': 'Grass Management',
     'license': 'LGPL-3',
@@ -18,6 +20,9 @@ Fase 5: cobros, pagos y comprobantes internos.
         'security/ir.model.access.csv',
         'data/sequence_data.xml',
         'data/sequence_payment.xml',
+        'data/sequence_sale.xml',
+        'data/sequence_cash.xml',
+        'data/product_category_data.xml',
         'data/payment_method_data.xml',
         'data/cron_data.xml',
         'views/grass_court_views.xml',
@@ -27,11 +32,13 @@ Fase 5: cobros, pagos y comprobantes internos.
         'views/grass_availability_views.xml',
         'views/grass_session_views.xml',
         'views/grass_payment_views.xml',
+        'views/grass_sale_views.xml',
+        'views/grass_cash_views.xml',
         'report/grass_reports.xml',
         'views/res_config_settings_views.xml',
         'views/grass_menus.xml',
     ],
-    'demo': ['demo/grass_demo.xml', 'demo/grass_reservation_demo.xml'],
+    'demo': ['demo/grass_demo.xml', 'demo/grass_reservation_demo.xml', 'demo/grass_product_demo.xml'],
     'assets': {
         'web.assets_backend': [
             'grass_management/static/src/scss/*.scss',

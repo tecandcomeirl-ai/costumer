@@ -14,7 +14,7 @@ EDITABLE_STATES = ('quote', 'reserved', 'confirmed')
 SCHEDULE_FIELDS = {'court_id', 'start_datetime', 'end_datetime', 'duration_minutes'}
 # Campos calculados que nadie puede escribir directamente (ni por RPC)
 PROTECTED_FIELDS = {'amount_untaxed', 'amount_tax', 'amount_extra', 'amount_total', 'amount_balance',
-                    'rate_hour', 'tariff_rule_id', 'reservation_date', 'amount_paid', 'payment_status'}
+                    'rate_hour', 'tariff_rule_id', 'reservation_date', 'amount_paid', 'payment_status', 'amount_products'}
 LOCK_NAMESPACE = 7301
 SLOT_MINUTES = 30
 
@@ -75,6 +75,10 @@ class GrassReservation(models.Model):
     payment_status = fields.Selection([
         ('unpaid', 'Sin pago'), ('partial', 'Pago parcial'), ('paid', 'Pagado'),
     ], string='Estado de pago', compute='_compute_payment_status', store=True, index=True)
+    amount_products = fields.Monetary(
+        string='Consumos (productos)', compute='_compute_products', store=True,
+        help="Ventas de productos cargadas a la cuenta de esta reserva.")
+    sale_ids = fields.One2many('grass.sale', 'reservation_id', string='Ventas de productos')
     payment_ids = fields.One2many('grass.payment', 'reservation_id', string='Pagos')
     payment_count = fields.Integer(compute='_compute_payment_count')
     schedule_label = fields.Char(string='Horario', compute='_compute_schedule_label')
@@ -256,7 +260,14 @@ class GrassReservation(models.Model):
         self.env['grass.session'].action_start_game(self.id)
         return {'type': 'ir.actions.client', 'tag': 'grass_management.court_panel'}
 
-    @api.depends('start_datetime', 'duration_minutes', 'court_id', 'amount_extra')
+    @api.depends('sale_ids.amount_total', 'sale_ids.state', 'sale_ids.payment_mode')
+    def _compute_products(self):
+        for res in self:
+            charged = res.sale_ids.filtered(
+                lambda s: s.state == 'confirmed' and s.payment_mode == 'reservation')
+            res.amount_products = sum(charged.mapped('amount_total'))
+
+    @api.depends('start_datetime', 'duration_minutes', 'court_id', 'amount_extra', 'amount_products')
     def _compute_amounts(self):
         for res in self:
             company = res.court_id.company_id or self.env.company
@@ -273,7 +284,7 @@ class GrassReservation(models.Model):
             res.rate_hour = rate
             res.amount_untaxed = untaxed
             res.amount_tax = tax
-            res.amount_total = total + (res.amount_extra or 0.0)
+            res.amount_total = total + (res.amount_extra or 0.0) + (res.amount_products or 0.0)
 
     @api.depends('payment_ids.amount', 'payment_ids.state')
     def _compute_paid(self):

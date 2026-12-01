@@ -8,10 +8,12 @@
                 <field name="name"/>
                 <field name="date"/>
                 <field name="reservation_id"/>
+                <field name="sale_id"/>
                 <field name="partner_id"/>
                 <field name="payment_type"/>
                 <field name="method_id"/>
                 <field name="reference" optional="show"/>
+                <field name="cash_session_id" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="user_id" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'posted'"
@@ -38,7 +40,8 @@
                     <div class="oe_title"><h1><field name="name"/></h1></div>
                     <group>
                         <group string="Pago">
-                            <field name="reservation_id"/>
+                            <field name="reservation_id" invisible="not reservation_id"/>
+                            <field name="sale_id" invisible="not sale_id"/>
                             <field name="partner_id"/>
                             <field name="court_id"/>
                             <field name="payment_type"/>
@@ -50,6 +53,7 @@
                             <field name="reference"/>
                             <field name="date"/>
                             <field name="user_id"/>
+                            <field name="cash_session_id"/>
                             <field name="note"/>
                         </group>
                     </group>
@@ -71,6 +75,7 @@
             <search>
                 <field name="name"/>
                 <field name="reservation_id"/>
+                <field name="sale_id"/>
                 <field name="partner_id"/>
                 <field name="reference"/>
                 <field name="user_id"/>
@@ -82,6 +87,7 @@
                 <filter name="group_method" string="Método" context="{'group_by': 'method_id'}"/>
                 <filter name="group_type" string="Tipo" context="{'group_by': 'payment_type'}"/>
                 <filter name="group_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+                <filter name="group_session" string="Caja" context="{'group_by': 'cash_session_id'}"/>
                 <filter name="group_day" string="Día" context="{'group_by': 'payment_date:day'}"/>
             </search>
         </field>

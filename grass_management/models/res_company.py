@@ -27,6 +27,17 @@ class ResCompany(models.Model):
         string='Descontar pausas del tiempo facturable', default=True)
     grass_tax_rate = fields.Float(string='Impuesto (%)', digits=(5, 2), default=0.0)
     grass_prices_include_tax = fields.Boolean(string='Precios incluyen impuesto', default=True)
+    grass_warehouse_id = fields.Many2one(
+        'stock.warehouse', string='Almacén de golosinas', check_company=True,
+        help="Almacén del que se descuenta el stock. Vacío = el primero de la compañía.")
+    grass_require_cash_session = fields.Boolean(
+        string='Exigir caja abierta para cobrar', default=True,
+        help="Si está activo, no se registran cobros mientras no haya una caja abierta.")
+    grass_allow_negative_stock = fields.Boolean(
+        string='Permitir vender sin stock', default=False)
+    grass_cashier_max_discount = fields.Float(
+        string='Descuento máximo del cajero (%)', default=0.0, digits=(5, 2),
+        help="Hasta este porcentaje el cajero puede descontar; más requiere un supervisor.")
 
     @api.constrains('grass_opening_time', 'grass_closing_time', 'grass_min_rental_minutes',
                     'grass_billing_increment', 'grass_grace_minutes', 'grass_alert_minutes',
@@ -42,3 +53,5 @@ class ResCompany(models.Model):
                 raise ValidationError(_("El incremento facturable debe ser de al menos 1 minuto."))
             if not 0 <= company.grass_tax_rate <= 100:
                 raise ValidationError(_("El impuesto debe estar entre 0 y 100 %."))
+            if not 0 <= company.grass_cashier_max_discount <= 100:
+                raise ValidationError(_("El descuento máximo debe estar entre 0 y 100 %."))

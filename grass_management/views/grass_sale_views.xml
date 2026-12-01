@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Productos (golosinas y bebidas) -->
+    <record id="view_grass_product_list" model="ir.ui.view">
+        <field name="name">grass.product.list</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_storable and qty_available &lt;= 0"
+                  decoration-warning="is_storable and qty_available &lt;= grass_min_stock">
+                <field name="name"/>
+                <field name="default_code" optional="show"/>
+                <field name="categ_id"/>
+                <field name="list_price"/>
+                <field name="qty_available"/>
+                <field name="grass_min_stock"/>
+                <field name="grass_sellable"/>
+                <field name="is_storable" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_product_form" model="ir.ui.view">
+        <field name="name">grass.product.form</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="type" invisible="1"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ej. Gaseosa 500 ml"/></h1>
+                    </div>
+                    <group>
+                        <group string="Producto">
+                            <field name="categ_id"/>
+                            <field name="list_price"/>
+                            <field name="default_code"/>
+                            <field name="barcode"/>
+                        </group>
+                        <group string="Venta e inventario">
+                            <field name="grass_sellable"/>
+                            <field name="is_storable"/>
+                            <field name="grass_min_stock" invisible="not is_storable"/>
+                            <field name="qty_available" invisible="not is_storable"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_grass_product" model="ir.actions.act_window">
+        <field name="name">Productos</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('grass_sellable', '=', True)]</field>
+        <field name="context">{'default_grass_sellable': True, 'default_type': 'consu', 'default_is_storable': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registre su primer producto</p>
+            <p>Las existencias se cargan y ajustan desde la aplicación Inventario.</p>
+        </field>
+    </record>
+    <record id="action_grass_product_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_grass_product_list"/>
+        <field name="act_window_id" ref="action_grass_product"/>
+    </record>
+    <record id="action_grass_product_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_grass_product_form"/>
+        <field name="act_window_id" ref="action_grass_product"/>
+    </record>
+
+    <record id="action_grass_product_category" model="ir.actions.act_window">
+        <field name="name">Categorías de productos</field>
+        <field name="res_model">product.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Ventas -->
+    <record id="view_grass_sale_list" model="ir.ui.view">
+        <field name="name">grass.sale.list</field>
+        <field name="model">grass.sale</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="reservation_id" optional="show"/>
+                <field name="payment_mode" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="user_id" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'"
+                       decoration-danger="state == 'cancelled'" decoration-muted="state == 'draft'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_sale_form" model="ir.ui.view">
+        <field name="name">grass.sale.form</field>
+        <field name="model">grass.sale</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirmar venta" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_print" type="object" string="Imprimir comprobante"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_open_cancel_wizard" type="object" string="Anular venta"
+                            invisible="state != 'confirmed'"
+                            groups="grass_management.group_grass_supervisor"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Cliente">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="reservation_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="date"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Cobro">
+                            <field name="payment_mode" readonly="state != 'draft'"/>
+                            <field name="method_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   invisible="payment_mode != 'now'"/>
+                            <field name="reference" readonly="state != 'draft'"
+                                   invisible="payment_mode != 'now'"/>
+                            <field name="note" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="quantity"/>
+                            <field name="price_unit"/>
+                            <field name="discount"/>
+                            <field name="amount_total" sum="Total"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer">
+                        <field name="amount_untaxed"/>
+                        <field name="amount_tax"/>
+                        <field name="amount_total" class="fw-bold"/>
+                        <field name="amount_paid" invisible="payment_mode != 'now'"/>
+                    </group>
+                    <notebook>
+                        <page string="Pagos" name="payments">
+                            <field name="payment_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="method_id"/>
+                                    <field name="reference"/>
+                                    <field name="amount"/>
+                                    <field name="state"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Inventario" name="stock">
+                            <group>
+                                <field name="picking_id"/>
+                                <field name="return_picking_id" invisible="not return_picking_id"/>
+                                <field name="cancel_reason" invisible="state != 'cancelled'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_sale_search" model="ir.ui.view">
+        <field name="name">grass.sale.search</field>
+        <field name="model">grass.sale</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="reservation_id"/>
+                <field name="user_id"/>
+                <filter name="today" string="Hoy"
+                        domain="[('sale_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="confirmed" string="Confirmadas" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Anuladas" domain="[('state', '=', 'cancelled')]"/>
+                <filter name="to_reservation" string="Cargadas a reserva" domain="[('payment_mode', '=', 'reservation')]"/>
+                <separator/>
+                <filter name="group_user" string="Vendedor" context="{'group_by': 'user_id'}"/>
+                <filter name="group_mode" string="Forma de cobro" context="{'group_by': 'payment_mode'}"/>
+                <filter name="group_day" string="Día" context="{'group_by': 'sale_date:day'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_sale" model="ir.actions.act_window">
+        <field name="name">Ventas</field>
+        <field name="res_model">grass.sale</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_grass_sale_search"/>
+        <field name="context">{'search_default_confirmed': 1}</field>
+    </record>
+
+    <record id="view_grass_sale_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">grass.sale.cancel.wizard.form</field>
+        <field name="model">grass.sale.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="sale_id" force_save="1" readonly="1"/>
+                    <field name="reason" placeholder="Ej. Producto devuelto, error de cobro…"/>
+                </group>
+                <p class="text-muted">Se anularán los pagos asociados y el stock volverá al inventario.</p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Anular venta" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_grass_pos" model="ir.actions.client">
+        <field name="name">Punto de venta</field>
+        <field name="tag">grass_management.pos</field>
+    </record>
+</odoo>

@@ -11,6 +11,7 @@ class TestGrassPayment(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.company.grass_require_cash_session = False
         cls.court = cls.env['grass.court'].create(
             {'name': 'P1', 'price_hour': 60, 'price_half_hour': 35, 'price_extra_minute': 1})
         cls.partner = cls.env['res.partner'].create({'name': 'Cliente Pago'})

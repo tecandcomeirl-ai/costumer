@@ -43,8 +43,8 @@
     <record id="group_grass_admin" model="res.groups">
         <field name="name">Administrador</field>
         <field name="privilege_id" ref="res_groups_privilege_grass"/>
-        <field name="implied_ids" eval="[(4, ref('group_grass_supervisor'))]"/>
-        <field name="comment">Acceso completo y configuración.</field>
+        <field name="implied_ids" eval="[(4, ref('group_grass_supervisor')), (4, ref('stock.group_stock_manager'))]"/>
+        <field name="comment">Acceso completo y configuración (incluye administrar productos e inventario).</field>
     </record>
 
     <!-- Los administradores del sistema son administradores de Grass -->
@@ -86,6 +86,31 @@
         <record id="rule_grass_payment_company" model="ir.rule">
             <field name="name">Pago: multi-compañía</field>
             <field name="model_id" ref="model_grass_payment"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_grass_sale_company" model="ir.rule">
+            <field name="name">Venta: multi-compañía</field>
+            <field name="model_id" ref="model_grass_sale"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_grass_sale_line_company" model="ir.rule">
+            <field name="name">Línea de venta: multi-compañía</field>
+            <field name="model_id" ref="model_grass_sale_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_grass_cash_session_company" model="ir.rule">
+            <field name="name">Caja: multi-compañía</field>
+            <field name="model_id" ref="model_grass_cash_session"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_grass_cash_move_company" model="ir.rule">
+            <field name="name">Movimiento de caja: multi-compañía</field>
+            <field name="model_id" ref="model_grass_cash_move"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_grass_cash_count_line_company" model="ir.rule">
+            <field name="name">Arqueo: multi-compañía</field>
+            <field name="model_id" ref="model_grass_cash_count_line"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
     </data>
