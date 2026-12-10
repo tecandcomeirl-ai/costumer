@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_grass_tariff_rule_list" model="ir.ui.view">
+        <field name="name">grass.tariff.rule.list</field>
+        <field name="model">grass.tariff.rule</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="court_id" placeholder="Todas"/>
+                <field name="monday" string="L"/>
+                <field name="tuesday" string="M"/>
+                <field name="wednesday" string="X"/>
+                <field name="thursday" string="J"/>
+                <field name="friday" string="V"/>
+                <field name="saturday" string="S"/>
+                <field name="sunday" string="D"/>
+                <field name="hour_from" widget="float_time"/>
+                <field name="hour_to" widget="float_time"/>
+                <field name="price_hour"/>
+                <field name="price_half_hour"/>
+                <field name="price_extra_minute"/>
+                <field name="priority"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_tariff_rule_form" model="ir.ui.view">
+        <field name="name">grass.tariff.rule.form</field>
+        <field name="model">grass.tariff.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archivada" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group string="Aplicación">
+                            <field name="name"/>
+                            <field name="court_id" placeholder="Todas las canchas"
+                                   domain="[('company_id', '=', company_id)]"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="priority"/>
+                            <field name="hour_from" widget="float_time"/>
+                            <field name="hour_to" widget="float_time"/>
+                        </group>
+                        <group string="Días">
+                            <field name="monday"/>
+                            <field name="tuesday"/>
+                            <field name="wednesday"/>
+                            <field name="thursday"/>
+                            <field name="friday"/>
+                            <field name="saturday"/>
+                            <field name="sunday"/>
+                        </group>
+                    </group>
+                    <group string="Precios">
+                        <field name="price_hour"/>
+                        <field name="price_half_hour"/>
+                        <field name="price_extra_minute"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_tariff_rule_search" model="ir.ui.view">
+        <field name="name">grass.tariff.rule.search</field>
+        <field name="model">grass.tariff.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="court_id"/>
+                <filter name="filter_general" string="Generales (todas las canchas)" domain="[('court_id', '=', False)]"/>
+                <filter name="filter_archived" string="Archivadas" domain="[('active', '=', False)]"/>
+                <filter name="group_court" string="Cancha" context="{'group_by': 'court_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_tariff_rule" model="ir.actions.act_window">
+        <field name="name">Tarifas</field>
+        <field name="res_model">grass.tariff.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_grass_tariff_rule_search"/>
+    </record>
+</odoo>

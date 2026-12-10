@@ -155,6 +155,8 @@ class GrassCashSession(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('grass.cash.session') or 'Nuevo'
         sessions = super().create(vals_list)
         for session in sessions:
+            self.env['grass.audit.log'].log('cash_open', session, _("Caja %s abierta", session.name),
+                details={'Saldo inicial': session.opening_balance})
             session.message_post(body=_("Caja abierta por %(user)s con saldo inicial %(amount)s.",
                                         user=self.env.user.name,
                                         amount=session.currency_id.format(session.opening_balance)))
@@ -239,6 +241,9 @@ class GrassCashSession(models.Model):
         for value, quantity in lines:
             self.env['grass.cash.count.line'].sudo().create(
                 {'session_id': session.id, 'value': value, 'quantity': quantity})
+        self.env['grass.audit.log'].log('cash_close', session, _("Caja %s cerrada", session.name),
+            details={'Esperado': session.expected_cash, 'Contado': counted_cash, 'Diferencia': difference,
+                     'Motivo': notes})
         session.message_post(body=_(
             "Caja cerrada por %(user)s. Esperado %(expected)s, contado %(counted)s, diferencia %(diff)s.",
             user=self.env.user.name, expected=currency.format(session.expected_cash),

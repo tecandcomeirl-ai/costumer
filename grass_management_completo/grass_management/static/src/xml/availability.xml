@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="grass_management.Availability">
+        <div class="o_grass_availability">
+            <div class="o_grass_toolbar">
+                <button class="btn btn-secondary" t-on-click="() => this.shiftDay(-1)">
+                    <i class="fa fa-chevron-left"/>
+                </button>
+                <button class="btn btn-secondary" t-on-click="() => this.goToday()">Hoy</button>
+                <button class="btn btn-secondary" t-on-click="() => this.shiftDay(1)">
+                    <i class="fa fa-chevron-right"/>
+                </button>
+                <input type="date" class="form-control o_grass_date" t-att-value="state.date"
+                       t-on-change="onDateChange"/>
+                <span t-if="state.data and state.data.is_today" class="text-muted ms-2">
+                    Hora actual: <t t-esc="state.data.now"/>
+                </span>
+                <div class="o_grass_legend ms-auto">
+                    <span class="o_grass_chip o_grass_free">Disponible</span>
+                    <span class="o_grass_chip o_grass_reserved">Reservada</span>
+                    <span class="o_grass_chip o_grass_confirmed">Confirmada</span>
+                    <span class="o_grass_chip o_grass_in_game">En juego</span>
+                    <span class="o_grass_chip o_grass_maintenance">Mantenimiento</span>
+                </div>
+            </div>
+            <div class="o_grass_scroll" t-if="state.data">
+                <table class="o_grass_grid">
+                    <thead>
+                        <tr>
+                            <th class="o_grass_court_col">Cancha</th>
+                            <t t-foreach="state.data.header" t-as="hour" t-key="hour_index">
+                                <th t-att-colspan="hour.span" t-esc="hour.label"/>
+                            </t>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="state.data.courts" t-as="court" t-key="court.id">
+                            <th class="o_grass_court_col" t-esc="court.name"/>
+                            <t t-foreach="court.cells" t-as="cell" t-key="cell_index">
+                                <td t-att-colspan="cell.colspan"
+                                    t-attf-class="o_grass_cell o_grass_{{cell.status}}"
+                                    t-att-title="cell.label"
+                                    t-on-click="() => this.onCellClick(court, cell)">
+                                    <span class="o_grass_label" t-esc="cell.label"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-if="!state.data.courts.length" class="p-4 text-muted">
+                    No hay canchas registradas.
+                </p>
+            </div>
+        </div>
+    </t>
+</templates>

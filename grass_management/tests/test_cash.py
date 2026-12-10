@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
+from .common import isolate_from_demo
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
@@ -11,6 +12,7 @@ class TestGrassCash(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        isolate_from_demo(cls.env)
         cls.company = cls.env.company
         cls.company.grass_require_cash_session = True
         cls.court = cls.env['grass.court'].create({'name': 'K1', 'price_hour': 60})

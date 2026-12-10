@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
+from .common import isolate_from_demo
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
@@ -11,6 +12,7 @@ class TestGrassPayment(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        isolate_from_demo(cls.env)
         cls.env.company.grass_require_cash_session = False
         cls.court = cls.env['grass.court'].create(
             {'name': 'P1', 'price_hour': 60, 'price_half_hour': 35, 'price_extra_minute': 1})
@@ -184,5 +186,5 @@ class TestGrassPayment(TransactionCase):
         self.assertIn(pay.name, content)
         self.assertIn('COMPROBANTE INTERNO DE PAGO', content)
         self.assertIn(self.partner.name, content)
-        action = pay.action_print()
+        action = pay.with_context(discard_logo_check=True).action_print()
         self.assertEqual(action['type'], 'ir.actions.report')

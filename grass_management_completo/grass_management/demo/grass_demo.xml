@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_court_1" model="grass.court">
+        <field name="name">Cancha 1</field>
+        <field name="code">C1</field>
+        <field name="description">Cancha de fútbol 7, grass sintético con iluminación LED.</field>
+        <field name="capacity">14</field>
+        <field name="price_hour">60</field>
+        <field name="price_half_hour">35</field>
+        <field name="price_extra_minute">1</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="demo_court_2" model="grass.court">
+        <field name="name">Cancha 2</field>
+        <field name="code">C2</field>
+        <field name="description">Cancha de fútbol 5.</field>
+        <field name="capacity">10</field>
+        <field name="price_hour">50</field>
+        <field name="price_half_hour">30</field>
+        <field name="price_extra_minute">0.9</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="demo_court_3" model="grass.court">
+        <field name="name">Cancha 3</field>
+        <field name="code">C3</field>
+        <field name="description">Cancha de fútbol 5 (en mantenimiento).</field>
+        <field name="capacity">10</field>
+        <field name="price_hour">50</field>
+        <field name="price_half_hour">30</field>
+        <field name="price_extra_minute">0.9</field>
+        <field name="manual_status">maintenance</field>
+        <field name="sequence">3</field>
+    </record>
+
+    <record id="demo_rule_night" model="grass.tariff.rule">
+        <field name="name">Noche entre semana</field>
+        <field name="court_id" ref="demo_court_1"/>
+        <field name="saturday" eval="False"/>
+        <field name="sunday" eval="False"/>
+        <field name="hour_from">18</field>
+        <field name="hour_to">23</field>
+        <field name="price_hour">80</field>
+        <field name="price_half_hour">45</field>
+        <field name="price_extra_minute">1.4</field>
+        <field name="priority">5</field>
+    </record>
+    <record id="demo_rule_weekend" model="grass.tariff.rule">
+        <field name="name">Fin de semana (todas las canchas)</field>
+        <field name="monday" eval="False"/>
+        <field name="tuesday" eval="False"/>
+        <field name="wednesday" eval="False"/>
+        <field name="thursday" eval="False"/>
+        <field name="friday" eval="False"/>
+        <field name="hour_from">8</field>
+        <field name="hour_to">23</field>
+        <field name="price_hour">75</field>
+        <field name="price_half_hour">42</field>
+        <field name="price_extra_minute">1.3</field>
+        <field name="priority">3</field>
+    </record>
+
+    <record id="demo_partner_1" model="res.partner">
+        <field name="name">Carlos Quispe</field>
+        <field name="phone">+51 987 654 321</field>
+    </record>
+    <record id="demo_partner_2" model="res.partner">
+        <field name="name">Equipo Los Halcones</field>
+        <field name="phone">+51 912 345 678</field>
+    </record>
+</odoo>

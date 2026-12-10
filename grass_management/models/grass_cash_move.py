@@ -29,6 +29,7 @@ class GrassCashMove(models.Model):
     date = fields.Datetime(string='Fecha y hora', default=fields.Datetime.now, readonly=True, copy=False)
     user_id = fields.Many2one('res.users', string='Registrado por', default=lambda self: self.env.user,
                               readonly=True, copy=False)
+    move_date = fields.Date(string='Día (hora local)', compute='_compute_move_date', store=True, index=True)
     state = fields.Selection([('posted', 'Registrado'), ('cancelled', 'Anulado')], string='Estado',
                              default='posted', required=True, index=True, copy=False)
     cancel_reason = fields.Char(string='Motivo de anulación', copy=False)
@@ -36,6 +37,12 @@ class GrassCashMove(models.Model):
     cancelled_at = fields.Datetime(copy=False)
 
     _amount_positive = models.Constraint('CHECK(amount > 0)', 'El importe debe ser mayor que cero.')
+
+    @api.depends('date', 'company_id.grass_timezone')
+    def _compute_move_date(self):
+        for move in self:
+            move.move_date = self.env['grass.reservation']._to_local(
+                move.date, move.company_id).date() if move.date else False
 
     @api.constrains('category', 'move_type')
     def _check_category(self):
@@ -105,4 +112,7 @@ class GrassCashMove(models.Model):
                 raise UserError(_("Anular este ingreso dejaría la caja con efectivo negativo."))
         self.sudo().write({'state': 'cancelled', 'cancel_reason': reason,
                            'cancelled_by': self.env.user.id, 'cancelled_at': fields.Datetime.now()})
+        for move in self:
+            self.env['grass.audit.log'].log('cash_move_cancel', move, _("Movimiento de caja %s anulado", move.name),
+                details={'Motivo': reason, 'Importe': move.amount})
         return True

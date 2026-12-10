@@ -328,7 +328,6 @@ class GrassReservation(models.Model):
 
     @api.constrains('start_datetime', 'end_datetime', 'duration_minutes', 'court_id', 'state')
     def _check_schedule(self):
-        relaxed = self.env.su  # carga de datos demo / procesos internos
         for res in self:
             if not res.start_datetime or not res.end_datetime or res.end_datetime <= res.start_datetime:
                 raise ValidationError(_("La hora de finalización debe ser posterior a la de inicio."))
@@ -339,22 +338,29 @@ class GrassReservation(models.Model):
                 if res.duration_minutes < company.grass_min_rental_minutes:
                     raise ValidationError(_(
                         "El tiempo mínimo de alquiler es de %s minutos.", company.grass_min_rental_minutes))
-                if not relaxed:
-                    start = self._to_local(res.start_datetime, company)
-                    end = self._to_local(res.end_datetime, company)
-                    midnight = start.replace(hour=0, minute=0, second=0, microsecond=0)
-                    start_h = (start - midnight).total_seconds() / 3600.0
-                    end_h = (end - midnight).total_seconds() / 3600.0
-                    if start_h < company.grass_opening_time or end_h > company.grass_closing_time:
-                        raise ValidationError(_(
-                            "La reserva está fuera del horario de atención (%(open)s - %(close)s).",
-                            open=self._float_to_time(company.grass_opening_time),
-                            close=self._float_to_time(company.grass_closing_time)))
             if res.state in ('reserved', 'confirmed') and res.court_id.manual_status != 'active':
                 raise ValidationError(_(
                     "La cancha %s no está operativa (mantenimiento o inactiva).", res.court_id.name))
             if res.state in BLOCKING_STATES:
                 res._check_overlap()
+
+    def _check_opening_hours(self):
+        """Horario de atención. Se invoca desde create/write y no desde una restricción: en Odoo 19
+        las restricciones corren como superusuario y ya no distinguirían al usuario real."""
+        for res in self:
+            if res.state not in EDITABLE_STATES or not res.start_datetime or not res.end_datetime:
+                continue
+            company = res.court_id.company_id
+            start = self._to_local(res.start_datetime, company)
+            end = self._to_local(res.end_datetime, company)
+            midnight = start.replace(hour=0, minute=0, second=0, microsecond=0)
+            start_h = (start - midnight).total_seconds() / 3600.0
+            end_h = (end - midnight).total_seconds() / 3600.0
+            if start_h < company.grass_opening_time or end_h > company.grass_closing_time:
+                raise ValidationError(_(
+                    "La reserva está fuera del horario de atención (%(open)s - %(close)s).",
+                    open=self._float_to_time(company.grass_opening_time),
+                    close=self._float_to_time(company.grass_closing_time)))
 
     @api.model
     def _float_to_time(self, value):
@@ -399,7 +405,10 @@ class GrassReservation(models.Model):
                 vals.pop(field_name, None)
             if not privileged:
                 vals.pop('state', None)
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        if not privileged:
+            records._check_opening_hours()
+        return records
 
     def write(self, vals):
         if 'state' in vals and not self.env.su:
@@ -416,7 +425,10 @@ class GrassReservation(models.Model):
                 if res.state == 'confirmed' and not is_supervisor:
                     raise AccessError(_(
                         "Solo un supervisor puede modificar el horario de una reserva confirmada."))
-        return super().write(vals)
+        result = super().write(vals)
+        if SCHEDULE_FIELDS & set(vals) and not self.env.su:
+            self._check_opening_hours()
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_active(self):
@@ -447,7 +459,11 @@ class GrassReservation(models.Model):
         if not self.env.user.has_group('grass_management.group_grass_supervisor') \
                 and any(res.state == 'confirmed' for res in self):
             raise AccessError(_("Solo un supervisor puede cancelar una reserva confirmada."))
+        previous = {res.id: res.state for res in self}
         self._transition('cancelled', EDITABLE_STATES)
+        for res in self:
+            self.env['grass.audit.log'].log('reservation_cancel', res, _("Reserva %s cancelada", res.name),
+                details={'Estado previo': previous[res.id], 'Adelanto cobrado': res.amount_paid})
         for res in self.filtered(lambda r: r.amount_paid > 0):
             res.message_post(body=_(
                 "Reserva cancelada con un adelanto de %s registrado: gestione la devolución o el crédito.",
@@ -459,11 +475,15 @@ class GrassReservation(models.Model):
             if any(res.start_datetime > now for res in self):
                 raise UserError(_("No se puede marcar 'No asistió' antes de la hora de inicio."))
         self._transition('no_show', ('reserved', 'confirmed'))
+        for res in self:
+            self.env['grass.audit.log'].log('reservation_no_show', res, _("Reserva %s marcada como No asistió", res.name))
 
     def action_reset_quote(self):
         if not self.env.user.has_group('grass_management.group_grass_supervisor'):
             raise AccessError(_("Solo un supervisor puede reabrir una reserva."))
         self._transition('quote', ('cancelled', 'no_show'))
+        for res in self:
+            self.env['grass.audit.log'].log('reservation_reopen', res, _("Reserva %s reabierta como cotización", res.name))
 
     # ------------------------------------------------------------------
     # Disponibilidad en tiempo real (grilla visual)

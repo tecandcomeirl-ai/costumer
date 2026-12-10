@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_grass_payment_method_list" model="ir.ui.view">
+        <field name="name">grass.payment.method.list</field>
+        <field name="model">grass.payment.method</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="method_type"/>
+                <field name="requires_reference"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_grass_payment_method" model="ir.actions.act_window">
+        <field name="name">Métodos de pago</field>
+        <field name="res_model">grass.payment.method</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

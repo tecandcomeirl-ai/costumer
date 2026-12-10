@@ -4,6 +4,7 @@ import pytz
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
+from .common import isolate_from_demo
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
@@ -13,6 +14,7 @@ class TestGrassReservation(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        isolate_from_demo(cls.env)
         cls.company = cls.env.company
         cls.company.write({
             'grass_timezone': 'America/Lima', 'grass_opening_time': 8.0, 'grass_closing_time': 23.0,
@@ -25,6 +27,11 @@ class TestGrassReservation(TransactionCase):
         cls.cash = cls.env['grass.payment.method'].create({'name': 'Efectivo T', 'code': 'cash_t', 'method_type': 'cash'})
         cls.receptionist = new_test_user(cls.env, 'grass_rec', groups='grass_management.group_grass_receptionist')
         cls.supervisor = new_test_user(cls.env, 'grass_sup3', groups='grass_management.group_grass_supervisor')
+
+    def _cs(self, court):
+        """Estado de la cancha sin caché: es un campo calculado que depende de la hora y de otros modelos."""
+        court.invalidate_recordset(['state'])
+        return court.state
 
     def _utc(self, days, hour, minute=0):
         tz = pytz.timezone('America/Lima')
@@ -162,17 +169,17 @@ class TestGrassReservation(TransactionCase):
     # --- estado de cancha y disponibilidad ---------------------------
     def test_court_state_follows_reservations(self):
         court = self.env['grass.court'].create({'name': 'R3', 'price_hour': 40})
-        self.assertEqual(court.state, 'available')
+        self.assertEqual(self._cs(court), 'available')
         soon = fields.Datetime.now() + timedelta(minutes=10)
         res = self.env['grass.reservation'].sudo().create({
             'partner_id': self.partner.id, 'court_id': court.id,
             'start_datetime': soon, 'duration_minutes': 60})
         res.action_reserve()
-        self.assertEqual(court.state, 'reserved')
+        self.assertEqual(self._cs(court), 'reserved')
         res.sudo().write({'state': 'in_game'})
-        self.assertEqual(court.state, 'playing')
+        self.assertEqual(self._cs(court), 'playing')
         court.manual_status = 'maintenance'
-        self.assertEqual(court.state, 'maintenance')
+        self.assertEqual(self._cs(court), 'maintenance')
 
     def test_availability_grid(self):
         res = self._book(hour=18)

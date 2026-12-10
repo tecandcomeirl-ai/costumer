@@ -168,8 +168,8 @@
                         </page>
                         <page string="Inventario" name="stock">
                             <group>
-                                <field name="picking_id"/>
-                                <field name="return_picking_id" invisible="not return_picking_id"/>
+                                <field name="picking_id" groups="stock.group_stock_user"/>
+                                <field name="return_picking_id" invisible="not return_picking_id" groups="stock.group_stock_user"/>
                                 <field name="cancel_reason" invisible="state != 'cancelled'"/>
                             </group>
                         </page>

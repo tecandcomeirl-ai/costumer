@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
+from .common import isolate_from_demo
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
@@ -11,6 +12,7 @@ class TestGrassSale(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        isolate_from_demo(cls.env)
         cls.company = cls.env.company
         cls.env.company.grass_require_cash_session = False
         cls.company.write({'grass_tax_rate': 0.0, 'grass_allow_negative_stock': False,
@@ -67,7 +69,7 @@ class TestGrassSale(TransactionCase):
         sale.action_confirm()
         self.assertEqual(sale.state, 'confirmed')
         self.assertEqual(self._stock(self.cola), 18)
-        self.assertEqual(sale.picking_id.state, 'done')
+        self.assertEqual(sale.sudo().picking_id.state, 'done')
         payment = sale.payment_ids
         self.assertEqual((payment.amount, payment.payment_type, payment.state), (20, 'sale', 'posted'))
         self.assertFalse(payment.reservation_id)

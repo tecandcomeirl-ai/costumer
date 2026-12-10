@@ -21,7 +21,7 @@ class GrassSession(models.Model):
     _description = 'Sesión de juego'
     _order = 'started_at desc, id desc'
 
-    name = fields.Char(related='reservation_id.name', store=True)
+    name = fields.Char(related='reservation_id.name', store=True, string='N.º de reserva')
     reservation_id = fields.Many2one(
         'grass.reservation', string='Reserva', required=True, index=True, ondelete='restrict')
     court_id = fields.Many2one(related='reservation_id.court_id', store=True, index=True)
@@ -34,6 +34,8 @@ class GrassSession(models.Model):
         ('paused', 'Pausado'),
         ('finished', 'Finalizado'),
     ], string='Estado', default='running', required=True, index=True)
+    user_id = fields.Many2one('res.users', string='Iniciado por', default=lambda self: self.env.user,
+                              copy=False, readonly=True, index=True)
     started_at = fields.Datetime(string='Inicio real', required=True, copy=False)
     paused_at = fields.Datetime(string='Pausado desde', copy=False)
     finished_at = fields.Datetime(string='Fin real', copy=False)
@@ -231,6 +233,10 @@ class GrassSession(models.Model):
         if session.free_minutes + minutes > limit and not self.env.user.has_group(GROUP_SUPERVISOR):
             raise AccessError(_(
                 "La prórroga acumulada supera la tolerancia de %s minutos: requiere un supervisor.", limit))
+        if session.free_minutes + minutes > limit:
+            self.env['grass.audit.log'].log('override', session, _(
+                "Prórroga de %(minutes)s min autorizada por encima de la tolerancia (%(limit)s min)",
+                minutes=minutes, limit=limit), details={'Motivo': note})
         session.write({'free_minutes': session.free_minutes + minutes, 'time_up_notified': False})
         session._log('extension', minutes=minutes, note=note)
         return {'minutes': minutes, 'warning': session._next_conflict_warning()}

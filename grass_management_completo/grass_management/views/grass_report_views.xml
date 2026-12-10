@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_grass_report_wizard_form" model="ir.ui.view">
+        <field name="name">grass.report.wizard.form</field>
+        <field name="model">grass.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reportes">
+                <header>
+                    <button name="action_print_pdf" type="object" string="Imprimir PDF" class="btn-primary"/>
+                    <button name="action_export_xlsx" type="object" string="Exportar a Excel"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <group>
+                        <group string="Reporte y periodo">
+                            <field name="report_type"/>
+                            <field name="period"/>
+                            <field name="date_from" readonly="period != 'custom'"/>
+                            <field name="date_to" readonly="period != 'custom'"/>
+                        </group>
+                        <group string="Filtros">
+                            <field name="court_id" options="{'no_create': True}"/>
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="user_id" options="{'no_create': True}"
+                                   domain="[('share', '=', False)]"/>
+                            <field name="top_n" invisible="report_type != 'top_products'"/>
+                        </group>
+                    </group>
+                    <field name="preview" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_grass_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">grass_management.dashboard</field>
+    </record>
+
+    <record id="action_grass_report_reservations" model="ir.actions.act_window">
+        <field name="name">1. Reporte de reservas</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'reservations'}</field>
+    </record>
+
+    <record id="action_grass_report_hours" model="ir.actions.act_window">
+        <field name="name">2. Reporte de horas alquiladas</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'hours'}</field>
+    </record>
+
+    <record id="action_grass_report_extra_time" model="ir.actions.act_window">
+        <field name="name">3. Reporte de tiempo adicional</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'extra_time'}</field>
+    </record>
+
+    <record id="action_grass_report_court_income" model="ir.actions.act_window">
+        <field name="name">4. Reporte de ingresos por cancha</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'court_income'}</field>
+    </record>
+
+    <record id="action_grass_report_product_sales" model="ir.actions.act_window">
+        <field name="name">5. Reporte de ventas de productos</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'product_sales'}</field>
+    </record>
+
+    <record id="action_grass_report_top_products" model="ir.actions.act_window">
+        <field name="name">6. Reporte de productos más vendidos</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'top_products'}</field>
+    </record>
+
+    <record id="action_grass_report_inventory" model="ir.actions.act_window">
+        <field name="name">7. Reporte de inventario</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'inventory'}</field>
+    </record>
+
+    <record id="action_grass_report_cash_daily" model="ir.actions.act_window">
+        <field name="name">8. Reporte de caja diaria</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'cash_daily'}</field>
+    </record>
+
+    <record id="action_grass_report_pending" model="ir.actions.act_window">
+        <field name="name">9. Reporte de pagos pendientes</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'pending'}</field>
+    </record>
+
+    <record id="action_grass_report_income_expense" model="ir.actions.act_window">
+        <field name="name">10. Reporte de ingresos y egresos</field>
+        <field name="res_model">grass.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_report_type': 'income_expense'}</field>
+    </record>
+</odoo>

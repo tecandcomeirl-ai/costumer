@@ -19,9 +19,9 @@ class GrassPaymentWizard(models.TransientModel):
         ('advance', 'Adelanto'),
         ('balance', 'Saldo / cobro final'),
         ('extra_time', 'Tiempo extra'),
-    ], string='Tipo', compute='_compute_defaults', store=True, readonly=False, required=True)
+    ], string='Tipo', compute='_compute_defaults', store=True, readonly=False, required=True, precompute=True)
     amount = fields.Monetary(
-        string='Importe a cobrar', compute='_compute_defaults', store=True, readonly=False, required=True)
+        string='Importe a cobrar', compute='_compute_defaults', store=True, readonly=False, required=True, precompute=True)
     method_id = fields.Many2one(
         'grass.payment.method', string='Método de pago', required=True,
         default=lambda self: self.env['grass.payment.method'].search(

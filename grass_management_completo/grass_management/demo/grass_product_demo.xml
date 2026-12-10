@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_product_cola" model="product.product">
+        <field name="name">Gaseosa 500 ml</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">3.50</field>
+        <field name="categ_id" ref="product_category_soda"/>
+        <field name="grass_sellable" eval="True"/>
+        <field name="grass_min_stock">10</field>
+    </record>
+    <record id="demo_product_water" model="product.product">
+        <field name="name">Agua mineral 625 ml</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">2.50</field>
+        <field name="categ_id" ref="product_category_water"/>
+        <field name="grass_sellable" eval="True"/>
+        <field name="grass_min_stock">12</field>
+    </record>
+    <record id="demo_product_energy" model="product.product">
+        <field name="name">Energizante 473 ml</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">6.00</field>
+        <field name="categ_id" ref="product_category_energy"/>
+        <field name="grass_sellable" eval="True"/>
+        <field name="grass_min_stock">6</field>
+    </record>
+    <record id="demo_product_cookies" model="product.product">
+        <field name="name">Galletas</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">1.50</field>
+        <field name="categ_id" ref="product_category_snacks"/>
+        <field name="grass_sellable" eval="True"/>
+        <field name="grass_min_stock">10</field>
+    </record>
+    <record id="demo_product_chips" model="product.product">
+        <field name="name">Papas fritas</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">2.50</field>
+        <field name="categ_id" ref="product_category_snacks"/>
+        <field name="grass_sellable" eval="True"/>
+        <field name="grass_min_stock">8</field>
+    </record>
+    <record id="demo_product_chocolate" model="product.product">
+        <field name="name">Chocolate</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">3.00</field>
+        <field name="categ_id" ref="product_category_sweets"/>
+        <field name="grass_sellable" eval="True"/>
+        <field name="grass_min_stock">10</field>
+    </record>
+    <record id="demo_product_candy" model="product.product">
+        <field name="name">Caramelos (unidad)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">0.50</field>
+        <field name="categ_id" ref="product_category_sweets"/>
+        <field name="grass_sellable" eval="True"/>
+        <field name="grass_min_stock">30</field>
+    </record>
+</odoo>

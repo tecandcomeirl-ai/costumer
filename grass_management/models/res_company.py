@@ -39,6 +39,18 @@ class ResCompany(models.Model):
         string='Descuento máximo del cajero (%)', default=0.0, digits=(5, 2),
         help="Hasta este porcentaje el cajero puede descontar; más requiere un supervisor.")
 
+    def write(self, vals):
+        changed = [name for name in vals if name.startswith('grass_')]
+        before = {c.id: {name: c[name] for name in changed} for c in self} if changed else {}
+        result = super().write(vals)
+        for company in self if changed else []:
+            diff = {self._fields[n].string: '%s → %s' % (before[company.id][n], company[n])
+                    for n in changed if before[company.id][n] != company[n]}
+            if diff:
+                self.env['grass.audit.log'].log('settings_change', company, _(
+                    "Ajustes de Grass modificados en %s", company.name), details=diff)
+        return result
+
     @api.constrains('grass_opening_time', 'grass_closing_time', 'grass_min_rental_minutes',
                     'grass_billing_increment', 'grass_grace_minutes', 'grass_alert_minutes',
                     'grass_tax_rate')

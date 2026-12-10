@@ -37,12 +37,12 @@ class GrassPayment(models.Model):
     amount = fields.Monetary(string='Importe', required=True, tracking=True)
     method_id = fields.Many2one(
         'grass.payment.method', string='Método de pago', required=True, ondelete='restrict')
-    method_type = fields.Selection(related='method_id.method_type', store=True)
+    method_type = fields.Selection(related='method_id.method_type', store=True, string='Tipo de método')
     reference = fields.Char(string='Referencia / N.º de operación')
     note = fields.Char(string='Nota')
     date = fields.Datetime(string='Fecha y hora', required=True, default=fields.Datetime.now,
                            copy=False, index=True, readonly=True)
-    date_label = fields.Char(string='Fecha (hora local)', compute='_compute_date_label')
+    date_label = fields.Char(string='Fecha (hora local)', compute='_compute_date_label', store=True)
     payment_date = fields.Date(string='Día (hora local)', compute='_compute_date_label', store=True, index=True)
     user_id = fields.Many2one('res.users', string='Cobrado por', default=lambda self: self.env.user,
                               copy=False, readonly=True)
@@ -175,6 +175,13 @@ class GrassPayment(models.Model):
             self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", (LOCK_NAMESPACE, reservation_id))
         for sale_id in sorted({v['sale_id'] for v in vals_list if v.get('sale_id')}):
             self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", (7305, sale_id))
+        for vals in vals_list:      # mensaje claro antes de que lo detenga el índice único de la base
+            reference, method_id = vals.get('reference'), vals.get('method_id')
+            if reference and method_id and vals.get('state', 'posted') == 'posted' and self.sudo().search_count([
+                    ('state', '=', 'posted'), ('method_id', '=', method_id), ('reference', '=', reference)]):
+                raise ValidationError(_(
+                    "El número de operación %(ref)s ya fue registrado con %(method)s.",
+                    ref=reference, method=self.env['grass.payment.method'].browse(method_id).name))
         payments = super().create(vals_list)
         for pay in payments:
             source = pay.reservation_id or pay.sale_id
@@ -210,6 +217,8 @@ class GrassPayment(models.Model):
         self.sudo().write({'state': 'cancelled', 'cancel_reason': reason,
                            'cancelled_by': self.env.user.id, 'cancelled_at': fields.Datetime.now()})
         for pay in self:
+            self.env['grass.audit.log'].log('payment_cancel', pay, _("Pago %(name)s anulado (%(amount)s)", name=pay.name,
+                amount=pay.currency_id.format(pay.amount)), details={'Motivo': reason})
             pay.sudo().message_post(body=_("Pago anulado por %(user)s. Motivo: %(reason)s",
                                            user=self.env.user.name, reason=reason))
         return True

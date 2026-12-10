@@ -109,6 +109,9 @@ class GrassCourt(models.Model):
     def _set_manual_status(self, status):
         self._check_can_change_status()
         for court in self:
+            if court.manual_status != status:
+                self.env['grass.audit.log'].log('court_status', court, _("Cancha %(court)s: %(old)s → %(new)s", court=court.name,
+                    old=court.manual_status, new=status))
             court.manual_status = status
 
     def action_set_active(self):

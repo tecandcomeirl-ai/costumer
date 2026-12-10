@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_grass_court_list" model="ir.ui.view">
+        <field name="name">grass.court.list</field>
+        <field name="model">grass.court</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="capacity"/>
+                <field name="price_hour"/>
+                <field name="price_half_hour" optional="show"/>
+                <field name="price_extra_minute" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'available'"
+                       decoration-info="state == 'reserved'"
+                       decoration-danger="state == 'playing'"
+                       decoration-warning="state == 'time_up'"
+                       decoration-muted="state in ('maintenance', 'inactive')"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_court_form" model="ir.ui.view">
+        <field name="name">grass.court.form</field>
+        <field name="model">grass.court</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_set_maintenance" type="object" string="Poner en mantenimiento"
+                            invisible="manual_status != 'active'"
+                            groups="grass_management.group_grass_supervisor"/>
+                    <button name="action_set_inactive" type="object" string="Desactivar"
+                            invisible="manual_status == 'inactive'"
+                            groups="grass_management.group_grass_supervisor"/>
+                    <button name="action_set_active" type="object" string="Reactivar" class="btn-primary"
+                            invisible="manual_status == 'active'"
+                            groups="grass_management.group_grass_supervisor"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="available,reserved,playing,maintenance"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivada" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="manual_status" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ej. Cancha 1"/></h1>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="code"/>
+                            <field name="capacity"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Tarifa base">
+                            <field name="price_hour"/>
+                            <field name="price_half_hour"/>
+                            <field name="price_extra_minute"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tarifas por día y horario" name="tariffs">
+                            <field name="tariff_rule_ids"
+                                   context="{'default_court_id': id, 'default_company_id': company_id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="monday" string="L"/>
+                                    <field name="tuesday" string="M"/>
+                                    <field name="wednesday" string="X"/>
+                                    <field name="thursday" string="J"/>
+                                    <field name="friday" string="V"/>
+                                    <field name="saturday" string="S"/>
+                                    <field name="sunday" string="D"/>
+                                    <field name="hour_from" widget="float_time"/>
+                                    <field name="hour_to" widget="float_time"/>
+                                    <field name="price_hour"/>
+                                    <field name="price_half_hour"/>
+                                    <field name="price_extra_minute"/>
+                                    <field name="priority"/>
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Descripción y observaciones" name="notes">
+                            <group>
+                                <field name="description"/>
+                                <field name="notes"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_court_kanban" model="ir.ui.view">
+        <field name="name">grass.court.kanban</field>
+        <field name="model">grass.court</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <field name="name" class="fw-bold fs-4"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'available'"
+                                   decoration-info="state == 'reserved'"
+                                   decoration-danger="state == 'playing'"
+                                   decoration-warning="state == 'time_up'"
+                                   decoration-muted="state in ('maintenance', 'inactive')"/>
+                        </div>
+                        <div class="text-muted"><field name="code"/></div>
+                        <div class="mt-2">
+                            <span>Capacidad: <field name="capacity"/></span>
+                        </div>
+                        <div class="mt-1">
+                            <field name="price_hour"/> / hora
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_grass_court_search" model="ir.ui.view">
+        <field name="name">grass.court.search</field>
+        <field name="model">grass.court</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Cancha" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="filter_operational" string="Operativas" domain="[('manual_status', '=', 'active')]"/>
+                <filter name="filter_maintenance" string="En mantenimiento" domain="[('manual_status', '=', 'maintenance')]"/>
+                <filter name="filter_inactive" string="Inactivas" domain="[('manual_status', '=', 'inactive')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archivadas" domain="[('active', '=', False)]"/>
+                <filter name="group_situation" string="Situación" context="{'group_by': 'manual_status'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_court" model="ir.actions.act_window">
+        <field name="name">Canchas</field>
+        <field name="res_model">grass.court</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_grass_court_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registre su primera cancha</p>
+            <p>Defina su nombre, capacidad y tarifas por hora, media hora y minuto adicional.</p>
+        </field>
+    </record>
+</odoo>

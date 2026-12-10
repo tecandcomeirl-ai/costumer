@@ -1,6 +1,6 @@
 {
     'name': 'Sistema de Gestión de Grass Sintético',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.5.0',
     'category': 'Services',
     'summary': 'Reservas, control de tiempo, cobros, ventas y caja para canchas de grass sintético',
     'description': """
@@ -11,6 +11,8 @@ Fase 4: control de tiempo de juego con panel de canchas.
 Fase 5: cobros, pagos y comprobantes internos.
 Fase 6: venta de golosinas y bebidas con inventario.
 Fase 7: caja, arqueo y cierre.
+Fase 8: dashboard y reportes (PDF y Excel).
+Fase 9: seguridad, permisos y bitácora de auditoría.
 """,
     'author': 'Grass Management',
     'license': 'LGPL-3',
@@ -35,6 +37,9 @@ Fase 7: caja, arqueo y cierre.
         'views/grass_sale_views.xml',
         'views/grass_cash_views.xml',
         'report/grass_reports.xml',
+        'report/grass_report_generic.xml',
+        'views/grass_report_views.xml',
+        'views/grass_audit_views.xml',
         'views/res_config_settings_views.xml',
         'views/grass_menus.xml',
     ],
@@ -47,6 +52,7 @@ Fase 7: caja, arqueo y cierre.
         ],
     },
     'post_init_hook': 'post_init_hook',
+    'external_dependencies': {'python': ['xlsxwriter']},
     'application': True,
     'installable': True,
 }

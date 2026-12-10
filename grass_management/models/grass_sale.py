@@ -32,7 +32,7 @@ class GrassSale(models.Model):
     user_id = fields.Many2one('res.users', string='Vendedor', default=lambda self: self.env.user,
                               copy=False, index=True)
     date = fields.Datetime(string='Fecha de venta', copy=False, index=True)
-    date_label = fields.Char(string='Fecha (hora local)', compute='_compute_date_label')
+    date_label = fields.Char(string='Fecha (hora local)', compute='_compute_date_label', store=True)
     sale_date = fields.Date(string='Día (hora local)', compute='_compute_date_label', store=True, index=True)
     partner_id = fields.Many2one('res.partner', string='Cliente', index=True)
     reservation_id = fields.Many2one(
@@ -221,6 +221,15 @@ class GrassSale(models.Model):
                     raise AccessError(_(
                         "Solo un supervisor puede aplicar descuentos de más de %s %%.",
                         company.grass_cashier_max_discount))
+        if is_supervisor:
+            for line in self.line_ids:
+                if self.currency_id.compare_amounts(line.price_unit, line.product_id.lst_price) != 0 \
+                        or line.discount > company.grass_cashier_max_discount:
+                    self.env['grass.audit.log'].log('override', self, _(
+                        "Venta %(sale)s: precio o descuento autorizado en %(product)s", sale=self.name,
+                        product=line.product_id.display_name), details={
+                            'Precio de lista': line.product_id.lst_price, 'Precio aplicado': line.price_unit,
+                            'Descuento %': line.discount})
         self._check_stock()
         reservation = self.reservation_id
         if self.payment_mode == 'reservation':
@@ -266,6 +275,8 @@ class GrassSale(models.Model):
             sale.sudo().write({
                 'state': 'cancelled', 'cancel_reason': reason, 'cancelled_by': self.env.user.id,
                 'cancelled_at': fields.Datetime.now(), 'return_picking_id': returned.id})
+            self.env['grass.audit.log'].log('sale_cancel', sale, _("Venta %s anulada", sale.name),
+                                            details={'Motivo': reason, 'Importe': sale.amount_total})
             sale.sudo().message_post(body=_("Venta anulada por %(user)s. Motivo: %(reason)s",
                                             user=self.env.user.name, reason=reason))
         return True

@@ -1,0 +1,51 @@
+.o_grass_dashboard {
+    height: 100%;
+    overflow: auto;
+    padding: 16px;
+    background: var(--o-view-background-color, #fff);
+
+    .o_grass_dash_head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; h3 { margin: 0; } }
+
+    .o_grass_kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .o_grass_kpi {
+        border: 1px solid rgba(128, 128, 128, 0.3); border-left: 6px solid #8a8f98; border-radius: 10px;
+        padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;
+        span { font-size: 0.8rem; opacity: 0.75; }
+        b { font-size: 1.6rem; line-height: 1.2; }
+        small { opacity: 0.7; }
+    }
+    .o_grass_k_green { border-left-color: #2e9d57; }
+    .o_grass_k_blue { border-left-color: #2f7fd1; }
+    .o_grass_k_red { border-left-color: #d9433b; }
+    .o_grass_k_orange { border-left-color: #f08a1c; }
+
+    .o_grass_charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .o_grass_chart {
+        border: 1px solid rgba(128, 128, 128, 0.3); border-radius: 12px; padding: 14px;
+        h5 { margin-bottom: 10px; }
+    }
+    .o_grass_chart_wide { grid-column: 1 / -1; }
+
+    .o_grass_legend { display: flex; gap: 16px; font-size: 0.85rem; margin-bottom: 6px; }
+    .o_grass_dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+
+    .o_grass_bars { display: flex; align-items: flex-end; gap: 6px; height: 200px; overflow-x: auto; }
+    .o_grass_bar_col { flex: 1 1 0; min-width: 22px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+    .o_grass_bar_stack { flex: 1 1 auto; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+    .o_grass_bar_seg { width: 100%; min-height: 0; }
+    .o_grass_bar_col small { font-size: 0.65rem; opacity: 0.7; margin-top: 2px; }
+
+    .o_grass_donut_wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .o_grass_donut {
+        width: 150px; height: 150px; border-radius: 50%; position: relative; flex: 0 0 auto;
+        &::after { content: ""; position: absolute; inset: 28px; border-radius: 50%; background: var(--o-view-background-color, #fff); }
+    }
+    .o_grass_legend_list { list-style: none; padding: 0; margin: 0; li { margin-bottom: 8px; display: flex; flex-direction: column; } }
+
+    .o_grass_hbar { display: grid; grid-template-columns: minmax(90px, 35%) 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .o_grass_hlabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+    .o_grass_htrack { background: rgba(128, 128, 128, 0.15); border-radius: 6px; height: 14px; overflow: hidden; }
+    .o_grass_hfill { height: 100%; border-radius: 6px; }
+}
+
+.o_grass_report { overflow-x: auto; }

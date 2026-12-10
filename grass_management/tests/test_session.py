@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from .common import isolate_from_demo
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
@@ -11,6 +12,7 @@ class TestGrassSession(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        isolate_from_demo(cls.env)
         cls.company = cls.env.company
         cls.company.write({
             'grass_timezone': 'America/Lima', 'grass_opening_time': 8.0, 'grass_closing_time': 23.0,
@@ -27,6 +29,11 @@ class TestGrassSession(TransactionCase):
         cls.Session = cls.env['grass.session']
 
     # --- utilidades ----------------------------------------------------
+    def _cs(self, court):
+        """Estado de la cancha sin caché: es un campo calculado que depende de la hora y de otros modelos."""
+        court.invalidate_recordset(['state'])
+        return court.state
+
     def _reservation(self, court=None, minutes=60, offset=timedelta(0), confirm=True):
         res = self.env['grass.reservation'].create({
             'partner_id': self.partner.id, 'court_id': (court or self.court).id,
@@ -52,13 +59,15 @@ class TestGrassSession(TransactionCase):
         self.assertEqual(res.state, 'in_game')
         self.assertEqual(session.contracted_minutes, 60)
         self.assertEqual(session.event_ids.mapped('event_type'), ['start'])
-        self.assertEqual(self.court.state, 'playing')
+        self.assertEqual(self._cs(self.court), 'playing')
 
     def test_start_rules(self):
         self._start()
-        other = self._reservation(minutes=30, offset=timedelta(minutes=5))
-        with self.assertRaises(UserError):             # la cancha ya está en juego
-            self.Session.with_user(self.operator).action_start_game(other.id)
+        # Reserva correlativa en la misma cancha (empieza cuando termina la primera). El supervisor está
+        # exento de la regla de "demasiado temprano", así que lo que se prueba es la cancha ocupada.
+        other = self._reservation(minutes=30, offset=timedelta(minutes=60))
+        with self.assertRaisesRegex(UserError, 'juego en curso'):
+            self.Session.with_user(self.supervisor).action_start_game(other.id)
         quote = self.env['grass.reservation'].create({
             'partner_id': self.partner.id, 'court_id': self.court2.id,
             'start_datetime': fields.Datetime.now(), 'duration_minutes': 60})
@@ -80,17 +89,17 @@ class TestGrassSession(TransactionCase):
         metrics = session._time_metrics()
         self.assertAlmostEqual(metrics['played'], 1200, delta=5)
         self.assertAlmostEqual(metrics['remaining'], 2400, delta=5)
-        self.assertEqual(self.court.state, 'playing')
+        self.assertEqual(self._cs(self.court), 'playing')
         self._shift_start(session, 70 * 60)
         self.assertLess(session._time_metrics()['remaining'], 0)
-        self.assertEqual(self.court.state, 'time_up')
+        self.assertEqual(self._cs(self.court), 'time_up')
 
     def test_pause_resume_discounts_time(self):
         _res, session = self._start()
         self._shift_start(session, 600)
         session.with_user(self.operator).action_pause()
         self.assertEqual(session.state, 'paused')
-        self.assertEqual(self.court.state, 'playing')
+        self.assertEqual(self._cs(self.court), 'playing')
         with self.assertRaises(UserError):
             session.with_user(self.operator).action_pause()
         session.sudo().paused_at = fields.Datetime.now() - timedelta(seconds=300)
@@ -183,7 +192,7 @@ class TestGrassSession(TransactionCase):
     def test_court_is_free_after_finish(self):
         _res, session = self._start()
         session.with_user(self.operator).action_finish()
-        self.assertEqual(self.court.state, 'available')
+        self.assertEqual(self._cs(self.court), 'available')
         _res2, session2 = self._start(offset=timedelta(minutes=1))   # ya se puede iniciar otro juego
         self.assertEqual(session2.state, 'running')
 

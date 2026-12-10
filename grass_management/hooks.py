@@ -39,3 +39,5 @@ def post_init_hook(env):
                 company.currency_id = pen
                 _logger.info("grass_management: moneda de %s establecida en PEN", company.name)
     load_demo_stock(env)
+    from .demo_activity import load_demo_activity
+    load_demo_activity(env)

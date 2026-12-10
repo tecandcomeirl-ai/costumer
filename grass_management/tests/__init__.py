@@ -4,3 +4,6 @@ from . import test_session
 from . import test_payment
 from . import test_sale
 from . import test_cash
+from . import test_report
+from . import test_security
+from . import test_flow
