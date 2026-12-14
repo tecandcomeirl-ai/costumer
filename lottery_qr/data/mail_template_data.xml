@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_template_winner" model="mail.template">
+            <field name="name">Sorteos QR: aviso al ganador</field>
+            <field name="model_id" ref="model_lottery_ticket"/>
+            <field name="subject">¡Ganaste en {{ object.campaign_id.name }}!</field>
+            <field name="email_from">{{ object.company_id.email or user.email_formatted }}</field>
+            <field name="email_to">{{ object.partner_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="margin: 0; padding: 12px; font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+    <p>Hola <t t-out="object.partner_id.name or ''"/>,</p>
+    <p>¡Felicidades! Tu ticket resultó ganador en la campaña <strong t-out="object.campaign_id.name"/>.</p>
+    <table style="border: 1px solid #ccc; border-collapse: collapse; margin: 12px 0;">
+        <tr><td style="padding: 6px 12px; background: #f5f5f5;">Premio</td><td style="padding: 6px 12px;"><strong t-out="object.prize_id.name"/></td></tr>
+        <tr><td style="padding: 6px 12px; background: #f5f5f5;">Tu código</td><td style="padding: 6px 12px; font-family: monospace;"><strong t-out="object.display_code"/></td></tr>
+        <tr t-if="object.claim_deadline"><td style="padding: 6px 12px; background: #f5f5f5;">Reclámalo antes del</td><td style="padding: 6px 12px;"><strong t-out="object.claim_deadline"/></td></tr>
+    </table>
+    <p>Presenta este código (o el QR de tu ticket) para recibir tu premio. Puedes comprobar tu ticket aquí:
+        <a t-att-href="object.public_url" t-out="object.public_url"/></p>
+    <p>Si no reclamas tu premio dentro del plazo, pasará al siguiente participante.</p>
+    <p>Saludos,<br/><t t-out="object.company_id.name"/></p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

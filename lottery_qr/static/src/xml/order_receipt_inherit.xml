@@ -2,16 +2,17 @@
 <templates id="template" xml:space="preserve">
     <t t-name="lottery_qr.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('before-footer')]" position="inside">
-            <t t-if="props.data.x_lottery_code">
-                <div style="border: 2px dashed #333; padding: 10px; margin: 10px 0; text-align: center;">
-                    <div style="font-size: 14px; font-weight: bold; margin-bottom: 5px;">PARTICIPA EN NUESTRO SORTEO</div>
-                    <div style="font-size: 12px; margin-bottom: 5px;">Tu codigo: <strong t-esc="props.data.x_lottery_code"/></div>
-                    <img t-if="props.data.x_lottery_qr"
-                         t-att-src="'data:image/png;base64,' + props.data.x_lottery_qr"
-                         style="width: 120px; height: 120px; display: block; margin: 5px auto;"/>
-                    <div style="font-size: 10px;">Escanea el QR para validar tu participacion</div>
+            <t t-set="lottery" t-value="this.lotteryTicket"/>
+            <div t-if="lottery" class="lottery-receipt" style="border: 2px dashed #333; padding: 10px; margin: 10px 0; text-align: center;">
+                <div style="font-size: 14px; font-weight: bold; margin-bottom: 5px;">PARTICIPA EN NUESTRO SORTEO</div>
+                <div style="font-size: 12px;" t-out="lottery.campaign"/>
+                <div style="font-size: 12px; margin-bottom: 5px;">
+                    <t t-if="lottery.codes.length > 1">Tus códigos:</t><t t-else="">Tu código:</t>
+                    <div t-foreach="lottery.codes" t-as="code" t-key="code_index"><strong t-out="code"/></div>
                 </div>
-            </t>
+                <img t-att-src="lottery.qr" style="width: 120px; height: 120px; display: block; margin: 5px auto;"/>
+                <div style="font-size: 10px;">Escanea el QR para validar tu participación</div>
+            </div>
         </xpath>
     </t>
 </templates>

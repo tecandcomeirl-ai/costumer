@@ -9,7 +9,7 @@
                             <h2 style="margin:0 0 10px 0;">TICKET DE SORTEO</h2>
                             <p style="font-size:14px; margin:5px 0;"><strong>Campaña:</strong> <t t-esc="ticket.campaign_id.name"/></p>
                             <p style="font-size:14px; margin:5px 0;"><strong>Cliente:</strong> <t t-esc="ticket.partner_id.name or 'Cliente Generico'"/></p>
-                            <p style="font-size:18px; margin:15px 0;"><strong>Codigo:</strong> <span t-esc="ticket.name"/></p>
+                            <p style="font-size:18px; margin:15px 0;"><strong>Codigo:</strong> <span t-esc="ticket.display_code"/></p>
                             <div style="margin:20px 0;">
                                 <img t-if="ticket.qr_image" t-att-src="'data:image/png;base64,' + str(ticket.qr_image)" style="width:180px; height:180px;"/>
                             </div>

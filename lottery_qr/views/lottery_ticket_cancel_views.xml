@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Asistente para anular con motivo -->
+    <record id="view_lottery_ticket_cancel_wizard" model="ir.ui.view">
+        <field name="name">lottery.ticket.cancel.wizard.form</field>
+        <field name="model">lottery.ticket.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Anular ticket">
+                <group>
+                    <field name="reason" placeholder="Ej.: compra devuelta"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Anular ticket" type="object" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lottery_ticket_cancel" model="ir.actions.act_window">
+        <field name="name">Anular ticket</field>
+        <field name="res_model">lottery.ticket.cancel.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

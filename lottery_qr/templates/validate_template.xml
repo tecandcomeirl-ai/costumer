@@ -1,48 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="lottery_page_header" name="Cabecera de las páginas públicas de sorteos">
+        <div class="text-center mb-4">
+            <img t-if="company and company.logo" class="mb-2"
+                 t-attf-src="/web/image/res.company/#{company.id}/logo" t-att-alt="company.name"
+                 style="max-height: 70px; max-width: 220px;"/>
+            <h2 t-if="company and not company.logo" t-out="company.name"/>
+        </div>
+    </template>
+
     <template id="validate_template" name="Validar Ticket de Sorteo">
         <t t-call="website.layout">
-            <div class="container py-5">
+            <div class="container py-5" id="lottery_validate">
                 <div class="row justify-content-center">
-                    <div class="col-md-6">
-                        <div class="card shadow">
-                            <div class="card-body text-center">
-                                <h2 class="mb-4">Validar Ticket de Sorteo</h2>
-                                <form method="get" action="/lottery/validate" class="mb-4">
-                                    <div class="input-group">
-                                        <input type="text" name="code" class="form-control" placeholder="Ingresa tu codigo (ej. LOT-000001)" t-att-value="code"/>
+                    <div class="col-md-7 col-lg-6">
+                        <t t-call="lottery_qr.lottery_page_header"/>
+                        <div class="card shadow-sm">
+                            <div class="card-body p-4">
+                                <h3 class="text-center mb-3">Valida tu ticket</h3>
+                                <form method="get" action="/lottery/validate" class="mb-3">
+                                    <div class="input-group input-group-lg">
+                                        <input type="text" name="code" class="form-control text-center text-uppercase"
+                                               placeholder="K7M2P-9XQ4T" autocomplete="off" autocapitalize="characters"
+                                               maxlength="40" t-att-value="code"/>
                                         <button type="submit" class="btn btn-primary">Validar</button>
                                     </div>
+                                    <div class="form-text text-center">Escribe el código impreso en tu recibo o ticket (con o sin guion).</div>
                                 </form>
+                                <t t-if="limited">
+                                    <div class="alert alert-warning">Demasiadas consultas seguidas. Espere un minuto e intente de nuevo.</div>
+                                </t>
                                 <t t-if="error">
                                     <div class="alert alert-danger" t-esc="error"/>
                                 </t>
                                 <t t-if="ticket">
                                     <hr/>
-                                    <h4>Codigo: <strong t-esc="ticket.name"/></h4>
-                                    <p class="text-muted">Campaña: <t t-esc="ticket.campaign_id.name"/></p>
+                                    <div class="text-center mb-3">
+                                        <div class="text-muted small">Tu código</div>
+                                        <div class="fs-3 fw-bold font-monospace" t-esc="ticket.display_code"/>
+                                        <div class="text-muted">Campaña: <strong t-esc="campaign.name"/></div>
+                                    </div>
                                     <t t-if="ticket.state == 'pending'">
-                                        <div class="alert alert-info">Tu codigo es valido. El sorteo se realizara proximamente.</div>
+                                        <div class="alert alert-info text-center">
+                                            <div class="fs-5 fw-bold">¡Estás participando!</div>
+                                            Tu código es válido. El sorteo se realizará próximamente.
+                                        </div>
                                     </t>
                                     <t t-if="ticket.state == 'winner'">
-                                        <div class="alert alert-success">
-                                            <h4>FELICIDADES! GANASTE:</h4>
-                                            <p class="fs-5"><strong t-esc="ticket.prize_id.name"/></p>
-                                            <p t-if="ticket.claim_deadline">Presenta este codigo antes del <strong t-esc="ticket.claim_deadline"/></p>
+                                        <div class="alert alert-success text-center">
+                                            <div class="fs-4 fw-bold">¡FELICIDADES! GANASTE</div>
+                                            <div class="fs-5 my-2"><strong t-esc="ticket.prize_id.name"/></div>
+                                            <div t-if="ticket.claim_deadline">Presenta este código antes del <strong t-esc="ticket.claim_deadline"/></div>
                                         </div>
                                     </t>
                                     <t t-if="ticket.state == 'claimed'">
-                                        <div class="alert alert-secondary">Este ticket ya fue reclamado.</div>
+                                        <div class="alert alert-secondary text-center">Este ticket ya fue reclamado.</div>
                                     </t>
                                     <t t-if="ticket.state == 'not_winner'">
-                                        <div class="alert alert-warning">Gracias por participar. Esta vez no ganaste.</div>
+                                        <div class="alert alert-warning text-center">Gracias por participar. Esta vez no ganaste.</div>
+                                    </t>
+                                    <t t-if="ticket.state == 'substitute'">
+                                        <div class="alert alert-info text-center">Quedaste como <strong>suplente</strong>. Si el ganador no reclama su premio a tiempo, nos pondremos en contacto contigo.</div>
+                                    </t>
+                                    <t t-if="ticket.state == 'cancelled'">
+                                        <div class="alert alert-secondary text-center">Este ticket fue anulado y no participa en el sorteo.</div>
                                     </t>
                                     <t t-if="ticket.state == 'expired'">
-                                        <div class="alert alert-secondary">El plazo para reclamar este premio ha expirado.</div>
+                                        <div class="alert alert-secondary text-center">El plazo para reclamar este premio ha expirado.</div>
                                     </t>
+                                    <div class="text-center">
+                                        <a t-attf-href="/lottery/rules/#{campaign.id}" class="small">Ver las bases del sorteo</a>
+                                    </div>
                                 </t>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="rules_template" name="Bases del sorteo">
+        <t t-call="website.layout">
+            <div class="container py-5" id="lottery_rules">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <t t-call="lottery_qr.lottery_page_header"/>
+                        <h1 class="mb-1" t-esc="campaign.name"/>
+                        <p class="text-muted">Bases del sorteo</p>
+                        <h4 class="mt-4">Cómo participar</h4>
+                        <ul>
+                            <li t-foreach="rules" t-as="rule" t-esc="rule"/>
+                        </ul>
+                        <h4 class="mt-4">Productos participantes</h4>
+                        <ul>
+                            <li t-foreach="products" t-as="product" t-esc="product"/>
+                        </ul>
+                        <h4 class="mt-4">Premios</h4>
+                        <ul>
+                            <li t-foreach="prizes" t-as="prize">
+                                <strong t-esc="prize[0]"/> <span t-if="prize[1] &gt; 1">(<t t-esc="prize[1]"/> unidades)</span>
+                                <span t-if="prize[2]" class="text-muted"> — <t t-esc="prize[2]"/></span>
+                            </li>
+                        </ul>
+                        <div t-if="campaign.rules_text" class="mt-4">
+                            <h4>Condiciones adicionales</h4>
+                            <div t-out="campaign.rules_text"/>
+                        </div>
+                        <p class="mt-5"><a href="/lottery/validate" class="btn btn-outline-primary">Validar mi ticket</a></p>
                     </div>
                 </div>
             </div>
