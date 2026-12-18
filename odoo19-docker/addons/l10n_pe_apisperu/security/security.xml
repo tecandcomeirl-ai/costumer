@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_apisperu_user" model="res.groups">
+        <field name="name">Consulta DNI/RUC (APIsPERU)</field>
+        <field name="comment">Puede consultar DNI y RUC. Cada consulta nueva consume cuota del plan de APIsPERU.</field>
+    </record>
+
+    <!-- Los administradores siempre pueden consultar -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_apisperu_user'))]"/>
+    </record>
+</odoo>
