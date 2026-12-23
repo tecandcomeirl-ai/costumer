@@ -1,9 +1,0 @@
-# Versiones compatibles con Odoo 19 (imagen odoo:19.0 / Ubuntu Noble).
-# Odoo fija cryptography<43 (pyOpenSSL 23.2-24.1). signxml>=4 exige cryptography>=43: al instalarlo, pip
-# actualiza cryptography y Odoo deja de arrancar («AttributeError: module 'lib' has no attribute 'GEN_EMAIL'»).
-# Subir signxml solo cuando Odoo suba su propio cryptography.
-lxml>=4.9
-signxml==3.2.2
-cryptography>=41,<43
-requests>=2.31
-num2words>=0.5.12

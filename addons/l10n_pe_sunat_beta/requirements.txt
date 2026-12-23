@@ -1,0 +1,5 @@
+lxml>=4.9
+signxml>=5.4,<6  # probado con 5.4.x; con signxml>=4 la firma exige no pasar reference_uri=""
+cryptography>=41
+requests>=2.31
+num2words>=0.5.12
