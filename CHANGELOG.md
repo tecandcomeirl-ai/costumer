@@ -1,5 +1,32 @@
 # Changelog
 
+## [Verificación de carga] – 2026-12-28
+### Añadido
+- `scripts/verify_server.py` (`make verify`): comprueba contra un Odoo en marcha que los módulos cargan: salud, login, autenticación,
+  módulos instalados, modelos y vistas, acciones, menús y paquetes JS/CSS del cliente web. Sale con código 1 si algo falla.
+### Corregido
+- `config/odoo.conf`: `http_interface = 0.0.0.0` explícito (quita la advertencia «missing --http-interface»).
+- Prueba del bloqueo de producción: silencia el log esperado, de modo que un log de instalación limpio tiene 0 errores.
+### Verificado (sobre el zip entregado, descomprimido en una carpeta limpia)
+- 132 archivos Python compilan; 51 XML válidos; todos los archivos de los manifiestos existen; sin dependencias sin declarar.
+- Instalación limpia de los 11 módulos: 239 pruebas, 0 fallos. Servidor Odoo real arrancado con la configuración del proyecto:
+  10 comprobaciones de `verify_server.py` en verde y 0 errores en su log.
+
+## [Corrección de arranque en Docker] – 2026-12-24
+### Corregido (crítico)
+- **Odoo no arrancaba en Docker** (`module 'lib' has no attribute 'GEN_EMAIL'`): el `pip install` del Dockerfile actualizaba
+  `cryptography` (por `signxml` 5.x) y rompía el `pyOpenSSL` del sistema. Ahora el Dockerfile congela las librerías del sistema,
+  `requirements.txt` limita `signxml>=3.2,<5` (pip elige la versión compatible con la imagen) y el build comprueba que todo se importa.
+- Healthcheck de PostgreSQL: usa `-d postgres` (evita `FATAL: database "odoo" does not exist` en el log).
+### Añadido
+- `vendor/wheels`: signxml 3.2.2/4.0.5/4.5.1, num2words, docopt y certifi; la imagen se construye sin descargar nada de PyPI.
+- `scripts/diagnose_docker.sh` (`make diagnose`), `make build`, `make build-offline`, `make check-image`.
+- `docs/SOLUCION_PROBLEMAS_DOCKER.md`.
+### Verificado
+- Dockerfile simulado en 3 combinaciones de versiones del sistema (cryptography 41 / 42 / 43): instalación sin internet, firma real
+  verificada y alteración detectada. Suite completa de Odoo con signxml 3.2.2: 239 pruebas, 0 fallos.
+- **No** se pudo construir la imagen real (no hay Docker en el entorno de desarrollo).
+
 ## [Verificación de arranque] – 2026-12-23
 ### Añadido
 - `scripts/check_dependencies.py` (`make check-deps`): detecta módulos que usan algo de otro módulo sin declararlo en `depends`.

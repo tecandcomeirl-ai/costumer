@@ -21,3 +21,8 @@ seed:      ; docker compose exec -T odoo odoo shell -d $(DB) < scripts/seed_beta
 cert:      ; python3 scripts/generate_test_cert.py
 check-deps: ; python3 scripts/check_dependencies.py
 check-isolation: ; docker compose exec -T -e ADDONS_DIR=/mnt/extra-addons odoo bash -s < scripts/check_isolation.sh
+build:      ; docker compose build
+build-offline: ; DOCKER_BUILDKIT=0 COMPOSE_DOCKER_CLI_BUILD=0 docker compose build
+diagnose:   ; bash scripts/diagnose_docker.sh
+check-image: ; docker compose run --rm --no-deps --entrypoint python3 odoo -c "import OpenSSL, signxml, lxml, cryptography, num2words; print('Imagen OK: signxml', signxml.__version__ if hasattr(signxml,'__version__') else '?', '| cryptography', cryptography.__version__, '| pyOpenSSL', OpenSSL.__version__)"
+verify:     ; python3 scripts/verify_server.py http://localhost:$${ODOO_PORT:-8069} $(DB) admin admin

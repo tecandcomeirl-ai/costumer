@@ -110,7 +110,8 @@ class TestSummaryFlow(EdiCommon):
 
     def test_production_with_test_credentials_is_blocked_before_sending(self):
         self.company.sunat_env = "prod"
-        with mock.patch.object(soap_client, "send_summary") as send:
+        # El código registra este error a propósito (queda en el resumen y en el log): se silencia para no ensuciar la salida.
+        with mock.patch.object(soap_client, "send_summary") as send, mute_logger(SUMMARY_MODULE):
             summary = self.Summary._send_for_moves(self._boleta())
         send.assert_not_called()
         self.assertEqual(summary.state, "error")

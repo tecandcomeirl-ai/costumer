@@ -45,8 +45,8 @@ Cuatro pruebas suponían que otros módulos estaban instalados y fallaban al cor
 - `l10n_pe_sunat_edi`: pruebas de integración global (libro PLE, otras compañías) → se omiten si faltan esos módulos.
 
 ## Cambio de configuración
-- `requirements.txt`: `signxml>=5.4,<6` (antes `>=3.2` sin tope). Probado con la 5.4; con las versiones 4 o superiores la firma exige
-  no pasar `reference_uri=""` (corregido en la Fase 2).
+- `requirements.txt`: `signxml>=3.2,<5` (antes `>=3.2` sin tope; en este informe se había propuesto `>=5.4,<6`, **un error**: signxml 5.x
+  rompe el arranque en Docker, ver `docs/SOLUCION_PROBLEMAS_DOCKER.md`).
 
 ## Cómo repetirlo
 ```bash

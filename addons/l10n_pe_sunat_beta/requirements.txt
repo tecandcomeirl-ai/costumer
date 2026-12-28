@@ -1,5 +1,9 @@
-lxml>=4.9
-signxml>=5.4,<6  # probado con 5.4.x; con signxml>=4 la firma exige no pasar reference_uri=""
-cryptography>=41
-requests>=2.31
+# Dependencias Python que la imagen oficial de Odoo NO trae. lxml, cryptography, pyOpenSSL y requests ya vienen con el sistema y
+# NO deben actualizarse con pip: cambiar cryptography rompe el pyOpenSSL del sistema y Odoo no arranca
+# («module 'lib' has no attribute 'GEN_EMAIL'»). El Dockerfile las congela con un archivo de restricciones, así que pip elige
+# la versión de signxml compatible con la cryptography que ya tiene la imagen:
+#   - cryptography 41 (p. ej. Ubuntu)  -> signxml 3.2.x      - cryptography >= 43 (p. ej. Debian) -> signxml 4.x
+# Tope < 5: desde la 5.0.1 exige cryptography >= 45 (rompe pyOpenSSL) y la 5.0.0 no puede firmar con cryptography 43.
+# Los wheels de estas versiones están en vendor/wheels (se instalan sin internet).
+signxml>=3.2,<5
 num2words>=0.5.12
