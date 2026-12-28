@@ -16,7 +16,7 @@ Fase 9: seguridad, permisos y bitácora de auditoría.
 """,
     'author': 'Grass Management',
     'license': 'LGPL-3',
-    'depends': ['base', 'mail', 'contacts', 'product', 'stock', 'web'],
+    'depends': ['base', 'mail', 'contacts', 'product', 'stock', 'web', 'point_of_sale'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
