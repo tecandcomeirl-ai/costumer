@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_category_soda" model="product.category">
+        <field name="name">Gaseosas</field>
+    </record>
+    <record id="product_category_water" model="product.category">
+        <field name="name">Aguas</field>
+    </record>
+    <record id="product_category_energy" model="product.category">
+        <field name="name">Energizantes</field>
+    </record>
+    <record id="product_category_snacks" model="product.category">
+        <field name="name">Galletas y snacks</field>
+    </record>
+    <record id="product_category_sweets" model="product.category">
+        <field name="name">Chocolates y dulces</field>
+    </record>
+    <record id="product_category_other" model="product.category">
+        <field name="name">Otros (Grass)</field>
+    </record>
+</odoo>

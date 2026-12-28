@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="grass_management.Dashboard">
+        <div class="o_grass_dashboard" t-if="state.data">
+            <div class="o_grass_dash_head">
+                <h3>Dashboard</h3>
+                <div class="btn-group">
+                    <button t-foreach="[7, 14, 30]" t-as="d" t-key="d"
+                            t-att-class="'btn ' + (state.days === d ? 'btn-primary' : 'btn-light')"
+                            t-on-click="() => this.setDays(d)">
+                        <t t-esc="d"/> días
+                    </button>
+                </div>
+            </div>
+
+            <div class="o_grass_kpis">
+                <div class="o_grass_kpi o_grass_k_green">
+                    <span>Canchas disponibles</span>
+                    <b><t t-esc="state.data.kpis.courts_available"/> <small>/ <t t-esc="state.data.kpis.courts_total"/></small></b>
+                </div>
+                <div class="o_grass_kpi o_grass_k_blue">
+                    <span>Canchas reservadas</span>
+                    <b t-esc="state.data.kpis.courts_reserved"/>
+                </div>
+                <div class="o_grass_kpi o_grass_k_red">
+                    <span>Canchas en juego</span>
+                    <b t-esc="state.data.kpis.courts_playing"/>
+                </div>
+                <div class="o_grass_kpi">
+                    <span>Reservas del día</span>
+                    <b t-esc="state.data.kpis.reservations_today"/>
+                </div>
+                <div class="o_grass_kpi">
+                    <span>Ingresos del día</span>
+                    <b t-esc="money(state.data.kpis.income_today)"/>
+                </div>
+                <div class="o_grass_kpi">
+                    <span>Ventas de golosinas (hoy)</span>
+                    <b t-esc="money(state.data.kpis.sales_today)"/>
+                </div>
+                <div class="o_grass_kpi">
+                    <span>Tiempo de juego activo</span>
+                    <b t-esc="hours(state.data.kpis.active_minutes)"/>
+                    <small><t t-esc="state.data.kpis.active_sessions"/> juego(s) en curso</small>
+                </div>
+                <div class="o_grass_kpi o_grass_k_orange">
+                    <span>Pagos pendientes</span>
+                    <b t-esc="money(state.data.kpis.pending_amount)"/>
+                    <small><t t-esc="state.data.kpis.pending_count"/> reserva(s)</small>
+                </div>
+                <div class="o_grass_kpi o_grass_k_green">
+                    <span>Total recaudado (<t t-esc="state.days"/> días)</span>
+                    <b t-esc="money(state.data.kpis.collected_period)"/>
+                </div>
+            </div>
+
+            <div class="o_grass_charts">
+                <div class="o_grass_chart o_grass_chart_wide">
+                    <h5>Ingresos por día</h5>
+                    <div class="o_grass_legend">
+                        <span><i class="o_grass_dot" style="background: #2f7fd1"/> Reservas</span>
+                        <span><i class="o_grass_dot" style="background: #f08a1c"/> Productos</span>
+                    </div>
+                    <div class="o_grass_bars">
+                        <div t-foreach="state.data.income_by_day" t-as="day" t-key="day_index" class="o_grass_bar_col"
+                             t-att-title="day.label + ': ' + money(day.rentals + day.products)">
+                            <div class="o_grass_bar_stack">
+                                <div class="o_grass_bar_seg" t-attf-style="height: {{barPct(day.products)}}%; background: #f08a1c"/>
+                                <div class="o_grass_bar_seg" t-attf-style="height: {{barPct(day.rentals)}}%; background: #2f7fd1"/>
+                            </div>
+                            <small t-esc="day.label"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_grass_chart">
+                    <h5>Alquiler frente a venta de productos</h5>
+                    <div class="o_grass_donut_wrap">
+                        <div class="o_grass_donut" t-att-style="donutStyle"/>
+                        <ul class="o_grass_legend_list">
+                            <li><span><i class="o_grass_dot" style="background: #2f7fd1"/> Alquiler de canchas</span>
+                                <b t-esc="money(state.data.rental_vs_products.rentals)"/>
+                                <small><t t-esc="share(state.data.rental_vs_products.rentals)"/> %</small></li>
+                            <li><span><i class="o_grass_dot" style="background: #f08a1c"/> Venta de productos</span>
+                                <b t-esc="money(state.data.rental_vs_products.products)"/>
+                                <small><t t-esc="share(state.data.rental_vs_products.products)"/> %</small></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="o_grass_chart">
+                    <h5>Reservas por cancha</h5>
+                    <p t-if="!state.data.reservations_by_court.length" class="text-muted">Sin datos.</p>
+                    <div t-foreach="state.data.reservations_by_court" t-as="item" t-key="item_index" class="o_grass_hbar">
+                        <span class="o_grass_hlabel" t-esc="item.label"/>
+                        <div class="o_grass_htrack">
+                            <div class="o_grass_hfill" t-attf-style="width: {{widthPct(item.value, state.data.reservations_by_court)}}%; background: {{color(item_index)}}"/>
+                        </div>
+                        <b t-esc="item.value"/>
+                    </div>
+                </div>
+
+                <div class="o_grass_chart">
+                    <h5>Productos más vendidos</h5>
+                    <p t-if="!state.data.top_products.length" class="text-muted">Sin ventas en el periodo.</p>
+                    <div t-foreach="state.data.top_products" t-as="item" t-key="item_index" class="o_grass_hbar">
+                        <span class="o_grass_hlabel" t-esc="item.label"/>
+                        <div class="o_grass_htrack">
+                            <div class="o_grass_hfill" t-attf-style="width: {{widthPct(item.value, state.data.top_products)}}%; background: {{color(item_index)}}"/>
+                        </div>
+                        <b t-esc="item.value"/>
+                    </div>
+                </div>
+
+                <div class="o_grass_chart">
+                    <h5>Métodos de pago utilizados</h5>
+                    <p t-if="!state.data.payment_methods.length" class="text-muted">Sin cobros en el periodo.</p>
+                    <div t-foreach="state.data.payment_methods" t-as="item" t-key="item_index" class="o_grass_hbar">
+                        <span class="o_grass_hlabel" t-esc="item.label"/>
+                        <div class="o_grass_htrack">
+                            <div class="o_grass_hfill" t-attf-style="width: {{widthPct(item.value, state.data.payment_methods)}}%; background: {{color(item_index)}}"/>
+                        </div>
+                        <b t-esc="money(item.value)"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

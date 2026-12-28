@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="grass_management.Pos">
+        <div class="o_grass_pos_wrapper">
+        <div t-if="state.data and state.data.cash.required and !state.data.cash.open" class="alert alert-warning d-flex align-items-center justify-content-between m-0 rounded-0 w-100">
+            <span><i class="fa fa-lock"/> Caja cerrada: no se pueden registrar cobros.</span>
+            <button t-if="state.data.cash.can_open" class="btn btn-warning" t-on-click="openCash">Abrir caja</button>
+        </div>
+        <div class="o_grass_pos" t-if="state.data">
+            <!-- Catálogo -->
+            <div class="o_grass_pos_catalog">
+                <div class="o_grass_pos_search">
+                    <input type="search" class="form-control" placeholder="Buscar producto…"
+                           t-model="state.search"/>
+                </div>
+                <div class="o_grass_pos_categories">
+                    <button t-att-class="'btn ' + (state.categoryId === 0 ? 'btn-primary' : 'btn-light')"
+                            t-on-click="() => this.setCategory(0)">Todos</button>
+                    <button t-foreach="state.data.categories" t-as="categ" t-key="categ.id"
+                            t-att-class="'btn ' + (state.categoryId === categ.id ? 'btn-primary' : 'btn-light')"
+                            t-on-click="() => this.setCategory(categ.id)">
+                        <t t-esc="categ.name"/>
+                    </button>
+                </div>
+                <div class="o_grass_pos_grid">
+                    <div t-foreach="products" t-as="product" t-key="product.id"
+                         t-att-class="'o_grass_product' + (isUnavailable(product) ? ' o_grass_product_off' : '')"
+                         t-on-click="() => this.add(product)">
+                        <img t-attf-src="/web/image/product.product/{{product.id}}/image_256"
+                             class="o_grass_product_img" loading="lazy" alt=""/>
+                        <div class="o_grass_product_name" t-esc="product.name"/>
+                        <div class="o_grass_product_price" t-esc="money(product.price)"/>
+                        <span t-if="product.status !== 'ok'"
+                              t-attf-class="o_grass_stock_badge o_grass_stock_{{product.status}}"
+                              t-esc="statusLabel(product)"/>
+                        <span t-elif="product.storable" class="o_grass_stock_qty">
+                            Stock: <t t-esc="product.qty"/>
+                        </span>
+                    </div>
+                    <p t-if="!products.length" class="text-muted p-3">No hay productos para mostrar.</p>
+                </div>
+            </div>
+
+            <!-- Carrito -->
+            <div class="o_grass_pos_cart">
+                <div class="o_grass_cart_lines">
+                    <p t-if="!cartLines.length" class="text-muted text-center mt-4">
+                        Toque un producto para agregarlo.
+                    </p>
+                    <div t-foreach="cartLines" t-as="line" t-key="line.product.id" class="o_grass_cart_line">
+                        <div class="o_grass_cart_name">
+                            <b t-esc="line.product.name"/>
+                            <div class="text-muted" t-esc="money(line.product.price)"/>
+                        </div>
+                        <div class="o_grass_cart_qty">
+                            <button class="btn btn-light" t-on-click="() => this.changeQty(line.product.id, -1)">−</button>
+                            <span t-esc="line.qty"/>
+                            <button class="btn btn-light" t-on-click="() => this.changeQty(line.product.id, 1)">+</button>
+                        </div>
+                        <div class="o_grass_cart_total" t-esc="money(line.total)"/>
+                        <button class="btn btn-link text-danger" t-on-click="() => this.remove(line.product.id)">
+                            <i class="fa fa-trash"/>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="o_grass_cart_footer">
+                    <!-- Cliente / reserva -->
+                    <div class="o_grass_cart_block">
+                        <select class="form-select" t-on-change="onReservationChange">
+                            <option value="0" t-att-selected="!state.reservationId">Sin reserva (venta independiente)</option>
+                            <option t-foreach="state.data.reservations" t-as="res" t-key="res.id"
+                                    t-att-value="res.id" t-att-selected="state.reservationId === res.id"
+                                    t-esc="res.label"/>
+                        </select>
+                        <div t-if="state.partner" class="o_grass_partner_chip">
+                            <i class="fa fa-user"/> <t t-esc="state.partner.name"/>
+                            <button class="btn btn-link p-0 ms-2" t-on-click="clearPartner">✕</button>
+                        </div>
+                        <div t-else="" class="position-relative">
+                            <input type="search" class="form-control" placeholder="Cliente (opcional)…"
+                                   t-att-value="state.partnerQuery" t-on-input="onPartnerInput"/>
+                            <div t-if="state.partnerResults.length" class="o_grass_partner_results">
+                                <div t-foreach="state.partnerResults" t-as="partner" t-key="partner.id"
+                                     t-on-click="() => this.pickPartner(partner)">
+                                    <t t-esc="partner.name"/>
+                                    <small t-if="partner.phone" class="text-muted"> · <t t-esc="partner.phone"/></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Descuento -->
+                    <div t-if="state.data.max_discount > 0" class="o_grass_cart_block o_grass_discount">
+                        <label>Descuento (%) · máx. <t t-esc="state.data.max_discount"/></label>
+                        <input type="number" min="0" t-att-max="state.data.max_discount" class="form-control"
+                               t-att-value="state.discount" t-on-change="onDiscountInput"/>
+                    </div>
+
+                    <!-- Forma de cobro -->
+                    <div class="o_grass_cart_block">
+                        <div class="o_grass_mode">
+                            <button t-att-class="'btn ' + (state.mode === 'now' ? 'btn-primary' : 'btn-light')"
+                                    t-on-click="() => this.setMode('now')">Pagar ahora</button>
+                            <button t-att-class="'btn ' + (state.mode === 'reservation' ? 'btn-primary' : 'btn-light')"
+                                    t-on-click="() => this.setMode('reservation')">Cargar a la reserva</button>
+                        </div>
+                        <t t-if="state.mode === 'now'">
+                            <div class="o_grass_methods">
+                                <button t-foreach="state.data.methods" t-as="method" t-key="method.id"
+                                        t-att-class="'btn ' + (state.methodId === method.id ? 'btn-success' : 'btn-light')"
+                                        t-on-click="() => { state.methodId = method.id; }">
+                                    <t t-esc="method.name"/>
+                                </button>
+                            </div>
+                            <input t-if="selectedMethod and selectedMethod.requires_reference" type="text"
+                                   class="form-control mt-2" placeholder="N.º de operación"
+                                   t-model="state.reference"/>
+                        </t>
+                    </div>
+
+                    <div class="o_grass_cart_total_row">
+                        <span>TOTAL</span>
+                        <b t-esc="money(total)"/>
+                    </div>
+                    <label class="o_grass_print_check">
+                        <input type="checkbox" t-model="state.printReceipt"/> Imprimir comprobante
+                    </label>
+                    <div class="o_grass_cart_buttons">
+                        <button class="btn btn-secondary" t-att-disabled="!state.cart.length" t-on-click="clearCart">
+                            Vaciar
+                        </button>
+                        <button class="btn btn-primary o_grass_checkout" t-att-disabled="!canCheckout"
+                                t-on-click="checkout">
+                            <t t-if="state.mode === 'now'">COBRAR <t t-esc="money(total)"/></t>
+                            <t t-else="">CARGAR A LA RESERVA</t>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_grass_availability" model="ir.actions.client">
+        <field name="name">Disponibilidad</field>
+        <field name="tag">grass_management.availability</field>
+    </record>
+</odoo>

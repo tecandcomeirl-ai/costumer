@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_grass_session_list" model="ir.ui.view">
+        <field name="name">grass.session.list</field>
+        <field name="model">grass.session</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="state == 'running'" decoration-warning="state == 'paused'"
+                  decoration-muted="state == 'finished'">
+                <field name="name"/>
+                <field name="court_id"/>
+                <field name="partner_id"/>
+                <field name="started_at"/>
+                <field name="finished_at"/>
+                <field name="contracted_minutes"/>
+                <field name="extra_minutes" optional="show"/>
+                <field name="free_minutes" optional="show"/>
+                <field name="played_minutes"/>
+                <field name="amount_extra" sum="Adicional"/>
+                <field name="state" widget="badge" decoration-danger="state == 'running'"
+                       decoration-warning="state == 'paused'" decoration-success="state == 'finished'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_session_form" model="ir.ui.view">
+        <field name="name">grass.session.form</field>
+        <field name="model">grass.session</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="running,paused,finished"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Juego">
+                            <field name="reservation_id"/>
+                            <field name="court_id"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group string="Tiempos">
+                            <field name="started_at"/>
+                            <field name="finished_at"/>
+                            <field name="played_minutes"/>
+                            <field name="paused_seconds"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Minutos">
+                            <field name="contracted_minutes"/>
+                            <field name="extra_minutes"/>
+                            <field name="free_minutes"/>
+                            <field name="overrun_minutes"/>
+                        </group>
+                        <group string="Importes adicionales">
+                            <field name="amount_added"/>
+                            <field name="amount_overrun"/>
+                            <field name="amount_extra" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Trazabilidad" name="events">
+                            <field name="event_ids" readonly="1">
+                                <list>
+                                    <field name="timestamp"/>
+                                    <field name="event_type"/>
+                                    <field name="minutes"/>
+                                    <field name="amount"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_session_search" model="ir.ui.view">
+        <field name="name">grass.session.search</field>
+        <field name="model">grass.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="court_id"/>
+                <filter name="active_now" string="En curso" domain="[('state', 'in', ('running', 'paused'))]"/>
+                <filter name="finished" string="Finalizados" domain="[('state', '=', 'finished')]"/>
+                <filter name="group_court" string="Cancha" context="{'group_by': 'court_id'}"/>
+                <filter name="group_day" string="Día" context="{'group_by': 'started_at:day'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_session" model="ir.actions.act_window">
+        <field name="name">Juegos</field>
+        <field name="res_model">grass.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_grass_session_search"/>
+    </record>
+
+    <record id="view_grass_session_event_list" model="ir.ui.view">
+        <field name="name">grass.session.event.list</field>
+        <field name="model">grass.session.event</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="timestamp"/>
+                <field name="reservation_id"/>
+                <field name="court_id"/>
+                <field name="event_type"/>
+                <field name="minutes"/>
+                <field name="amount"/>
+                <field name="user_id"/>
+                <field name="note"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_session_event_search" model="ir.ui.view">
+        <field name="name">grass.session.event.search</field>
+        <field name="model">grass.session.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reservation_id"/>
+                <field name="court_id"/>
+                <field name="user_id"/>
+                <filter name="f_start" string="Inicios" domain="[('event_type', '=', 'start')]"/>
+                <filter name="f_pause" string="Pausas" domain="[('event_type', 'in', ('pause', 'resume'))]"/>
+                <filter name="f_time" string="Tiempo adicional" domain="[('event_type', 'in', ('add_time', 'extension'))]"/>
+                <filter name="f_finish" string="Finalizaciones" domain="[('event_type', '=', 'finish')]"/>
+                <filter name="group_type" string="Evento" context="{'group_by': 'event_type'}"/>
+                <filter name="group_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_session_event" model="ir.actions.act_window">
+        <field name="name">Eventos de juego</field>
+        <field name="res_model">grass.session.event</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_grass_session_event_search"/>
+    </record>
+
+    <record id="action_grass_court_panel" model="ir.actions.client">
+        <field name="name">Panel de canchas</field>
+        <field name="tag">grass_management.court_panel</field>
+    </record>
+</odoo>

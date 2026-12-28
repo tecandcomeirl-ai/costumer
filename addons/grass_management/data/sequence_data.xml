@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_grass_reservation" model="ir.sequence">
+        <field name="name">Reserva de cancha</field>
+        <field name="code">grass.reservation</field>
+        <field name="prefix">RES-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

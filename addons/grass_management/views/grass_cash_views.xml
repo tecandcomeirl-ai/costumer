@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_grass_cash_session_list" model="ir.ui.view">
+        <field name="name">grass.cash.session.list</field>
+        <field name="model">grass.cash.session</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'open'" decoration-danger="state == 'closed' and difference != 0">
+                <field name="name"/>
+                <field name="opened_at"/>
+                <field name="closed_at"/>
+                <field name="user_id"/>
+                <field name="opening_balance"/>
+                <field name="amount_collected" sum="Cobrado"/>
+                <field name="expected_cash"/>
+                <field name="counted_cash"/>
+                <field name="difference" sum="Diferencias"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'"
+                       decoration-muted="state == 'closed'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_cash_session_form" model="ir.ui.view">
+        <field name="name">grass.cash.session.form</field>
+        <field name="model">grass.cash.session</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_new_income" type="object" string="Registrar ingreso"
+                            invisible="state != 'open' or not id"/>
+                    <button name="action_new_expense" type="object" string="Registrar egreso"
+                            invisible="state != 'open' or not id"/>
+                    <button name="action_open_close_wizard" type="object" string="Cerrar caja" class="btn-primary"
+                            invisible="state != 'open' or not id"/>
+                    <button name="action_print" type="object" string="Imprimir cierre" class="btn-primary"
+                            invisible="state != 'closed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closed"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="id">
+                        Indique el saldo inicial y guarde: la caja quedará abierta y podrá registrar cobros.
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Apertura">
+                            <field name="opening_balance" readonly="id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                            <field name="user_id" invisible="not id"/>
+                            <field name="opened_at" invisible="not id"/>
+                        </group>
+                        <group string="Cierre" invisible="state != 'closed'">
+                            <field name="closed_by"/>
+                            <field name="closed_at"/>
+                            <field name="counted_cash"/>
+                            <field name="difference" class="fw-bold"/>
+                            <field name="close_notes"/>
+                        </group>
+                    </group>
+                    <group invisible="not id">
+                        <group string="Cobros por método de pago">
+                            <field name="amount_cash"/>
+                            <field name="amount_yape"/>
+                            <field name="amount_plin"/>
+                            <field name="amount_transfer"/>
+                            <field name="amount_card"/>
+                            <field name="amount_other"/>
+                            <field name="amount_collected" class="fw-bold"/>
+                        </group>
+                        <group string="Resumen de efectivo">
+                            <field name="opening_balance" string="(+) Saldo inicial" readonly="1"/>
+                            <field name="amount_cash" string="(+) Cobros en efectivo" readonly="1"/>
+                            <field name="amount_income" string="(+) Otros ingresos"/>
+                            <field name="amount_expense" string="(−) Egresos"/>
+                            <field name="expected_cash" class="fw-bold"/>
+                            <field name="amount_rentals"/>
+                            <field name="amount_sales"/>
+                        </group>
+                    </group>
+                    <notebook invisible="not id">
+                        <page string="Movimientos" name="moves">
+                            <field name="move_ids" readonly="1">
+                                <list decoration-muted="state == 'cancelled'">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="move_type"/>
+                                    <field name="category"/>
+                                    <field name="concept"/>
+                                    <field name="amount"/>
+                                    <field name="user_id"/>
+                                    <field name="state"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cobros" name="payments">
+                            <field name="payment_ids" readonly="1">
+                                <list decoration-muted="state == 'cancelled'">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="reservation_id"/>
+                                    <field name="sale_id"/>
+                                    <field name="method_id"/>
+                                    <field name="reference"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Arqueo" name="count" invisible="state != 'closed'">
+                            <field name="count_line_ids" readonly="1">
+                                <list>
+                                    <field name="value"/>
+                                    <field name="quantity"/>
+                                    <field name="subtotal" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Observaciones" name="notes">
+                            <field name="notes" placeholder="Observaciones de la caja…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_cash_session_search" model="ir.ui.view">
+        <field name="name">grass.cash.session.search</field>
+        <field name="model">grass.cash.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="open" string="Abiertas" domain="[('state', '=', 'open')]"/>
+                <filter name="closed" string="Cerradas" domain="[('state', '=', 'closed')]"/>
+                <filter name="with_difference" string="Con diferencia" domain="[('state', '=', 'closed'), ('difference', '!=', 0)]"/>
+                <filter name="group_user" string="Responsable" context="{'group_by': 'user_id'}"/>
+                <filter name="group_day" string="Día de apertura" context="{'group_by': 'opened_at:day'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_cash_session" model="ir.actions.act_window">
+        <field name="name">Caja</field>
+        <field name="res_model">grass.cash.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_grass_cash_session_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Abra la primera caja</p>
+            <p>Use "Nuevo", indique el saldo inicial y guarde. Desde ese momento los cobros entran en la caja.</p>
+        </field>
+    </record>
+
+    <!-- Movimientos -->
+    <record id="view_grass_cash_move_list" model="ir.ui.view">
+        <field name="name">grass.cash.move.list</field>
+        <field name="model">grass.cash.move</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="state == 'cancelled'"
+                  decoration-danger="move_type == 'expense' and state == 'posted'"
+                  decoration-success="move_type == 'income' and state == 'posted'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="session_id"/>
+                <field name="move_type"/>
+                <field name="category"/>
+                <field name="concept"/>
+                <field name="amount" sum="Total"/>
+                <field name="user_id"/>
+                <field name="state"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grass_cash_move_form" model="ir.ui.view">
+        <field name="name">grass.cash.move.form</field>
+        <field name="model">grass.cash.move</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_cancel_wizard" type="object" string="Anular movimiento"
+                            invisible="not id or state != 'posted'"
+                            groups="grass_management.group_grass_supervisor"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="session_id" readonly="id" force_save="1" options="{'no_open': True}"/>
+                            <field name="move_type" readonly="1" force_save="1"/>
+                            <field name="category" readonly="id"/>
+                            <field name="concept" readonly="id"/>
+                            <field name="amount" readonly="id"/>
+                        </group>
+                        <group invisible="not id">
+                            <field name="date"/>
+                            <field name="user_id"/>
+                            <field name="state"/>
+                            <field name="cancel_reason" invisible="state != 'cancelled'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_cash_move_search" model="ir.ui.view">
+        <field name="name">grass.cash.move.search</field>
+        <field name="model">grass.cash.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="concept"/>
+                <field name="session_id"/>
+                <field name="user_id"/>
+                <filter name="income" string="Ingresos" domain="[('move_type', '=', 'income')]"/>
+                <filter name="expense" string="Egresos" domain="[('move_type', '=', 'expense')]"/>
+                <filter name="posted" string="Registrados" domain="[('state', '=', 'posted')]"/>
+                <filter name="group_session" string="Caja" context="{'group_by': 'session_id'}"/>
+                <filter name="group_category" string="Categoría" context="{'group_by': 'category'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_grass_cash_move" model="ir.actions.act_window">
+        <field name="name">Movimientos de caja</field>
+        <field name="res_model">grass.cash.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_grass_cash_move_search"/>
+        <field name="context">{'search_default_posted': 1}</field>
+    </record>
+
+    <!-- Asistentes -->
+    <record id="view_grass_cash_close_wizard_form" model="ir.ui.view">
+        <field name="name">grass.cash.close.wizard.form</field>
+        <field name="model">grass.cash.close.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="session_id" force_save="1" readonly="1" options="{'no_open': True}"/>
+                        <field name="expected_cash" class="fw-bold"/>
+                    </group>
+                    <group>
+                        <field name="counted_cash" class="fw-bold"/>
+                        <field name="difference" decoration-danger="difference != 0" decoration-success="difference == 0"/>
+                    </group>
+                </group>
+                <separator string="Arqueo por denominaciones (opcional)"/>
+                <field name="line_ids">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="value"/>
+                        <field name="quantity"/>
+                        <field name="subtotal" sum="Total"/>
+                        <field name="currency_id" column_invisible="True"/>
+                    </list>
+                </field>
+                <group>
+                    <field name="notes" required="difference != 0"
+                           placeholder="Obligatorio si hay diferencia entre lo esperado y lo contado."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Cerrar caja" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grass_cash_move_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">grass.cash.move.cancel.wizard.form</field>
+        <field name="model">grass.cash.move.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="move_id" force_save="1" readonly="1"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Anular movimiento" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

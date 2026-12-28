@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_grass_report" model="report.paperformat">
+        <field name="name">Reporte Grass (A4 apaisado)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_grass_generic" model="ir.actions.report">
+        <field name="name">Reporte de Grass</field>
+        <field name="model">grass.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">grass_management.report_generic_document</field>
+        <field name="report_file">grass_management.report_generic_document</field>
+        <field name="print_report_name">'Reporte-%s' % (object.report_type)</field>
+        <field name="paperformat_id" ref="paperformat_grass_report"/>
+    </record>
+
+    <template id="report_generic_table">
+        <t t-set="numeric" t-value="('money', 'int', 'float', 'pct')"/>
+        <table class="table table-sm table-striped" style="font-size: 11px;">
+            <thead>
+                <tr>
+                    <th t-foreach="ds['columns']" t-as="col"
+                        t-att-class="'text-end' if col['type'] in numeric else ''">
+                        <t t-esc="col['label']"/>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="ds['display']" t-as="row">
+                    <td t-foreach="row" t-as="cell"
+                        t-att-class="'text-end' if ds['columns'][cell_index]['type'] in numeric else ''">
+                        <t t-esc="cell"/>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot t-if="ds['totals_display'] and ds['display']">
+                <tr class="fw-bold">
+                    <td t-foreach="ds['totals_display']" t-as="cell"
+                        t-att-class="'text-end' if ds['columns'][cell_index]['type'] in numeric else ''">
+                        <t t-esc="cell"/>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+        <p t-if="not ds['display']" class="text-muted">No hay datos para los filtros seleccionados.</p>
+    </template>
+
+    <template id="report_generic_preview">
+        <div class="o_grass_report">
+            <h4 t-esc="ds['title']"/>
+            <p class="text-muted" t-esc="ds['filters']"/>
+            <div style="overflow-x: auto;">
+                <t t-call="grass_management.report_generic_table"/>
+            </div>
+            <p t-if="ds['note']" class="text-muted"><small t-esc="ds['note']"/></p>
+        </div>
+    </template>
+
+    <template id="report_generic_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="ds" t-value="datasets[o.id]"/>
+                <div class="page">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-0" t-esc="ds['title']"/>
+                            <div class="text-muted" t-esc="ds['filters']"/>
+                        </div>
+                        <div class="text-end text-muted">
+                            <div t-esc="ds['company']"/>
+                            <div>Emitido: <t t-esc="ds['generated']"/></div>
+                        </div>
+                    </div>
+                    <hr/>
+                    <t t-call="grass_management.report_generic_table"/>
+                    <p t-if="ds['note']" class="text-muted"><small t-esc="ds['note']"/></p>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
