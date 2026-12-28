@@ -6,8 +6,10 @@
     <menuitem id="menu_grass_dashboard" name="Dashboard" parent="menu_grass_root"
               action="action_grass_dashboard" sequence="0"
               groups="grass_management.group_grass_supervisor"/>
-    <menuitem id="menu_grass_pos" name="Punto de venta (Odoo POS)" parent="menu_grass_root"
-              action="point_of_sale.action_pos_config_kanban" sequence="2"
+    <menuitem id="menu_grass_court_panel" name="Panel de canchas" parent="menu_grass_root"
+              action="action_grass_court_panel" sequence="1"/>
+    <menuitem id="menu_grass_pos" name="Punto de venta" parent="menu_grass_root"
+              action="action_grass_pos" sequence="2"
               groups="grass_management.group_grass_cashier"/>
     <menuitem id="menu_grass_availability" name="Disponibilidad" parent="menu_grass_root"
               action="action_grass_availability" sequence="5"/>
@@ -40,6 +42,9 @@
     <menuitem id="menu_grass_court" name="Canchas" parent="menu_grass_root"
               action="action_grass_court" sequence="20"/>
 
+    <menuitem id="menu_grass_customers" name="Clientes" parent="menu_grass_root"
+              action="contacts.action_contacts" sequence="30"
+              groups="grass_management.group_grass_receptionist"/>
 
     <menuitem id="menu_grass_reports" name="Reportes" parent="menu_grass_root" sequence="50"
               groups="grass_management.group_grass_supervisor"/>

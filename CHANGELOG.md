@@ -1,5 +1,10 @@
 # Changelog
 
+## [Solo grass_management y l10n_pe_apisperu] – 2026-12-28
+- Eliminados los demás módulos y sus dependencias (SUNAT, certificado de prueba, librerías de `vendor/`, documentos).
+- Se usa la imagen oficial `odoo:19.0`, sin Dockerfile propio.
+- Makefile, README y `verify_server.py` ajustados a los 2 módulos.
+
 ## [Verificación de carga] – 2026-12-28
 ### Añadido
 - `scripts/verify_server.py` (`make verify`): comprueba contra un Odoo en marcha que los módulos cargan: salud, login, autenticación,

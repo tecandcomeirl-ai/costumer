@@ -122,12 +122,6 @@ export class GrassCourtPanel extends Component {
     }
 
     silence() {
-        if (this.oscillators) {
-            this.oscillators.forEach((osc) => {
-                try { osc.stop(); } catch { /* ya detenido */ }
-            });
-            this.oscillators = [];
-        }
         this.oscillator?.stop();
         this.oscillator = null;
         clearTimeout(this.ringTimer);
@@ -144,34 +138,18 @@ export class GrassCourtPanel extends Component {
         if (!this.sound.on) {
             return;
         }
-        // Tono de timbre clásico (ding-dong armónico con decaimiento exponencial)
         const now = this.audio.currentTime;
-        this.oscillators = [];
-        const playBellNote = (freq, startOffset, duration) => {
-            const harmonics = [
-                { mult: 1.0, vol: 0.35 },
-                { mult: 2.0, vol: 0.12 },
-                { mult: 3.0, vol: 0.05 },
-            ];
-            harmonics.forEach(({ mult, vol }) => {
-                const osc = this.audio.createOscillator();
-                const gain = this.audio.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(freq * mult, now + startOffset);
-                gain.gain.setValueAtTime(0.001, now + startOffset);
-                gain.gain.linearRampToValueAtTime(vol, now + startOffset + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
-                osc.connect(gain).connect(this.audio.destination);
-                osc.start(now + startOffset);
-                osc.stop(now + startOffset + duration + 0.05);
-                this.oscillators.push(osc);
-            });
-        };
-        // Repite el patrón "ding-dong" (Mi5 -> Do5) cada 1.8 segundos
-        playBellNote(659.25, 0.0, 1.1);
-        playBellNote(523.25, 0.55, 1.4);
-        playBellNote(659.25, 2.0, 1.1);
-        playBellNote(523.25, 2.55, 1.4);
+        const gain = this.audio.createGain();
+        for (let i = 0; i < ALARM_SECONDS * 2; i++) {
+            gain.gain.setValueAtTime(0.4, now + i / 2);
+            gain.gain.setValueAtTime(0, now + i / 2 + 0.3);
+        }
+        this.oscillator = this.audio.createOscillator();
+        this.oscillator.type = "square";
+        this.oscillator.frequency.value = 880;
+        this.oscillator.connect(gain).connect(this.audio.destination);
+        this.oscillator.start(now);
+        this.oscillator.stop(now + ALARM_SECONDS);
     }
 
     checkAlarms() {

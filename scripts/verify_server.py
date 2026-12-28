@@ -20,8 +20,7 @@ URL = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8069").rstrip("/"
 DB = sys.argv[2] if len(sys.argv) > 2 else "odoo19"
 LOGIN = sys.argv[3] if len(sys.argv) > 3 else "admin"
 PASSWORD = sys.argv[4] if len(sys.argv) > 4 else "admin"
-OURS = ("document_series", "l10n_pe_apisperu", "l10n_pe_edi_stock", "l10n_pe_reports", "l10n_pe_reports_stock",
-        "l10n_pe_sunat_beta", "l10n_pe_sunat_consulta", "l10n_pe_sunat_detraccion", "l10n_pe_sunat_edi", "l10n_pe_sunat_gre")
+OURS = ("grass_management", "l10n_pe_apisperu")
 results = []
 
 
@@ -57,7 +56,7 @@ def main():
 
     installed = {r["name"] for r in call("ir.module.module", "search_read", [["state", "=", "installed"]], fields=["name"])}
     missing = sorted(set(OURS) - installed)
-    check("módulos del proyecto instalados", not missing and "l10n_pe" in installed,
+    check("módulos del proyecto instalados", not missing,
           "faltan: %s (instálalos con «make install-all»)" % ", ".join(missing) if missing else "%d de %d" % (len(OURS), len(OURS)))
     if missing:
         return

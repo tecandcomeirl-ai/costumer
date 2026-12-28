@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:18
     container_name: odoo19_db
     restart: unless-stopped
     environment:
@@ -18,8 +18,7 @@ services:
     networks: [odoo-net]
 
   odoo:
-    build: .
-    image: odoo19-sunat:latest
+    image: odoo:19.0
     container_name: odoo19_web
     restart: unless-stopped
     depends_on:
@@ -37,7 +36,6 @@ services:
       - odoo19-web-data:/var/lib/odoo
       - ./addons:/mnt/extra-addons
       - ./scripts:/mnt/scripts:ro
-      - ./certs:/mnt/certs:ro
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8069/web/health')"]
       interval: 30s
